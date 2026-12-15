@@ -10,4 +10,6 @@ Site van het type Node.js: command `node server.js`, working directory `huisdoku
 - Iemand is wachtwoord en herstelcode kwijt: `... node beheer.js herstel NAAM`
 - Elke dag komt er een reservekopie in `~/huisdoku-data/backup` (de laatste 14 blijven).
 
+Uitleg voor verder bouwen staat in `CLAUDE.md`.
+
 Lettertypes: Comic Relief en Inter, SIL Open Font License (zie `public/letters/LICENTIE.txt`).
