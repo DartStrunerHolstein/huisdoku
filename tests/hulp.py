@@ -6,14 +6,16 @@ WORTEL = Path(__file__).resolve().parent.parent
 
 
 class Server:
-    def __init__(self, poort=8770):
+    def __init__(self, poort=8770, pakketten=None, log=None):
         self.poort, self.map = poort, tempfile.mkdtemp(prefix="huisdoku-test-")
         self.url = f"http://localhost:{poort}/huisdoku/"
-        self.env = {**os.environ, "DATA_DIR": self.map, "PORT": str(poort), "IP": "127.0.0.1"}
-        self.p = None
+        # zonder pakketten een lege map, zodat echte pakketten naast de app nooit in een test belanden
+        self.env = {**os.environ, "DATA_DIR": self.map, "PORT": str(poort), "IP": "127.0.0.1", "PAKKET_DIR": str(pakketten or os.path.join(self.map, "geen-pakketten"))}
+        self.p, self.log = None, log
 
     def aan(self):
-        self.p = subprocess.Popen(["node", "server.js"], cwd=WORTEL, env=self.env, stdout=subprocess.DEVNULL)
+        fout = open(self.log, "w") if self.log else None
+        self.p = subprocess.Popen(["node", "server.js"], cwd=WORTEL, env=self.env, stdout=subprocess.DEVNULL, stderr=fout)
         for _ in range(50):
             try:
                 urllib.request.urlopen(self.url + "api/gezond", timeout=1)
@@ -27,6 +29,23 @@ class Server:
             self.p.terminate()
             self.p.wait()
             self.p = None
+
+
+# Telt los van de oplosser van het spel zelf alle mogelijke opstellingen (brute kracht). Zonder lijst: alle zaken in het spel.
+UNIEK = """(zs)=>{const f=huisdoku,fout=[];
+const tel=G=>{let t=0;const n=G.n,p=[];const go=i=>{if(i===n){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}
+ for(const c of G.vrij){if(p.some(d=>(d/n|0)===(c/n|0)||d%n===c%n))continue;p.push(c);if(G.ks.every(k=>{const h=Math.max(k.p,k.q??0);return h!==i||f.test(G,k,p[k.p],k.q!=null?p[k.q]:0)}))go(i+1);p.pop()}};go(0);return t};
+for(const z of zs||f.ZAAK)for(let s=0;s<20;s++){const G=f.maak(s*7919+13,z),n=G?tel(G):0;if(n!==1)fout.push(`${z.id} zaadje ${s*7919+13}: ${n} oplossingen`)}
+return fout}"""
+
+
+def pakket_zaken(map_):
+    """Alle zaken uit de pakketbestanden in een map (voor de controle op precies één oplossing)."""
+    import json
+    uit = []
+    for f in sorted(Path(map_).glob("*.json")):
+        uit += json.loads(f.read_text(encoding="utf-8")).get("zaken", [])
+    return uit
 
 
 def pagina(browser, url, fouten, breedte=393, hoogte=750):

@@ -26,8 +26,8 @@ Geen buildstap en geen npm-pakketten. Wat in de repo staat, staat online.
 | `public/letters/` | Comic Relief (koppen) en Inter (tekst), Open Font License |
 | `server.js` | Levert de site en de API (`/api/...`): accounts, inloggen, voortgang |
 | `db.js` | SQLite via `node:sqlite`, wachtwoorden met scrypt, dagelijkse reservekopie |
-| `beheer.js` | Terminalhulp: `lijst`, `herstel NAAM`, `weg NAAM`, `beheerder NAAM`, `gewoon NAAM`, `feedback`. Online altijd met `DATA_DIR=~/huisdoku-data` ervoor, anders kijkt hij in een lege database in `~/huisdoku/data` |
-| `tests/` | Zie onder |
+| `beheer.js` | Terminalhulp: `lijst`, `herstel NAAM`, `weg NAAM`, `beheerder NAAM`, `gewoon NAAM`, `feedback`, `pakketten`, `geef NAAM PAKKET`, `intrekken NAAM PAKKET`. Online altijd met `DATA_DIR=~/huisdoku-data` ervoor, anders kijkt hij in een lege database in `~/huisdoku/data` |
+| `tests/` | Zie onder. `tests/pakket-voorbeeld/proef.json` is een openbaar proefpakket, alleen voor de tests |
 
 Nodig: Node 22.13 of nieuwer (online draait 24).
 
@@ -61,6 +61,21 @@ Toon: huiselijk, droog, zonder geweld. Noem geen voornaam in het verhaal als die
 - **Beheerder**: kolom `beheer` in `speler`, alleen te zetten met `node beheer.js beheerder NAAM`. Die ziet `beheer:true` in `api/ik` en mag `beheer.html` en `api/beheer` openen; anderen krijgen 403. Nooit wachtwoorden, herstelcodes of sessies in `api/beheer`.
 - Nieuwe kolommen komen er bij het starten vanzelf bij (`PRAGMA table_info`, dan `ALTER TABLE`). Na een verandering in `server.js` of `db.js` moet de site opnieuw starten (Restart in alwaysdata).
 
+## Pakketten
+
+Extra zaken, 10 per pakket en per niveau, voor €5. Geen betaalsysteem: de speler laat een telefoonnummer achter, Patrick stuurt een bericht met hoe je betaalt en zet het pakket na betaling klaar.
+
+- **Pakketten horen nooit in deze openbare repo.** Ze staan in de besloten repo `huisdoku-pakketten`, online gekloond als `~/huisdoku-pakketten` naast `~/huisdoku`. Bijwerken: `cd ~/huisdoku-pakketten && git pull`. De server leest de map uit `PAKKET_DIR` (standaard `../huisdoku-pakketten/pakketten`) en kijkt hooguit elke 30 seconden of er iets is veranderd. Geen Restart nodig.
+- Eén bestand per pakket, `<id>.json`: `{id, lv, titel, kort, prijs: 5, zaken: [...], platen: {...}}`. `id` is gelijk aan de bestandsnaam (kleine letters, cijfers, `-`). `zaken` heeft dezelfde velden als `ZAAK` (`id lv ty x n t v s b e hond niet`); zaak-`id` alleen kleine letters a-z en nergens anders in gebruik. Alleen bestaande kamers en meubels. Een voorwerp (`ty:'bij'`) heeft een tekening nodig in `PLAAT` of in `platen` (zelfde notatie als `PLAAT`, bestaande plaatjes overschrijven mag niet). Geen `<` of `>` in teksten.
+- Een fout pakket (kapotte JSON, dubbel `id`, verkeerd `lv`, onbekend meubel) wordt overgeslagen en gemeld in het logboek van de site. De rest blijft werken.
+- Controleer nieuwe zaken met `PAKKET_DIR=~/huisdoku-pakketten/pakketten python3 tests/spel.py`: dan rekent hij ook die zaken na op precies één oplossing.
+- Tabellen `bezit` (wie heeft welk pakket, `gezien` voor de eenmalige melding "staat klaar") en `aanvraag` (met telefoonnummer, één open aanvraag per speler per pakket). Beide gaan weg met het account.
+- **Telefoonnummers** staan alleen in `aanvraag` en alleen de beheerder ziet ze (`api/beheer`). Klaarzetten of afwijzen wist de aanvraag; na 60 dagen gaat hij vanzelf weg (`ruimOp` in `db.js`). In reservekopieën blijven ze hooguit 14 dagen.
+- API: `GET /api/pakketten` (lijst met `bezit`, `aangevraagd`, en `klaar` = nog niet gemelde), `GET /api/pakket/<id>` (inhoud, alleen als je het hebt, anders 403), `POST /api/pakket/<id>/aanvraag {telefoon, akkoord:true}`, `POST /api/pakket/gezien {id}`, `POST /api/beheer/pakket {actie:'geef'|'intrekken'|'weg', aanvraag | naam+pakket}`.
+- In het spel komen de zaken achter de vaste zaken van dat niveau, met "Uit je pakket" erboven. De inhoud staat per speler op het toestel (`huisdoku:<naam>:pk`) en gaat weg bij uitloggen. Voortgang van zaken die nog niet geladen zijn, wacht in `opslag.wacht` en gaat mee naar de server.
+- Prijzen "Alle 10 …" en "Meesterspeurder" en "x van 10 opgelost" gaan alleen over de vaste zaken (`BASIS`). Op de ranglijst telt een pakketzaak alleen voor wie het pakket heeft.
+- **Zo zet Patrick een pakket klaar:** `beheer.html`, kopje Pakketten. Per aanvraag: "WhatsApp" opent een bericht aan de speler (zet er zelf bij hoe ze kunnen betalen), na betaling "Klaarzetten", of "Afwijzen/verwijderen". Met de hand kan ook, zonder aanvraag, en daar staat wie wat heeft, met "Intrekken". In de terminal: `DATA_DIR=~/huisdoku-data node beheer.js geef NAAM PAKKET` (en `intrekken`, `pakketten`).
+
 ## Feedback
 
 - Spelers sturen een idee, bug of iets anders via "Feedback geven" (beginscherm en dossier). `POST /api/feedback` bewaart soort, tekst (3-1000), zaak en een korte toestelregel in tabel `feedback`; 10 per uur per speler, 30 per uur per IP. Verwijdert een speler zijn account, dan blijft het bericht staan zonder naam.
@@ -73,6 +88,8 @@ python3 tests/spel.py       # 600 huizen nagerekend, alle 30 zaken uitgespeeld, 
 python3 tests/accounts.py   # accounts, twee toestellen, offline, herstelcode, verwijderen
 python3 tests/beheer.py     # ranglijst, punten, zichtbaar, beheerdersrol, beheer.html
 python3 tests/feedback.py   # feedback versturen, beheer, status, terminal
+python3 tests/pakketten.py  # pakketten: aanvragen, beheer, klaarzetten, spelen, ranglijst, intrekken, 60 dagen
+python3 tests/prijzen.py    # beste tijden, speeldagen, prijzen, ranglijst in de app
 python3 tests/druk.py 100   # 100 spelers tegelijk (zonder getal: 20)
 ```
 
@@ -87,6 +104,7 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 1. Akkoord vragen en pushen naar `main`.
 2. Patrick (of jij, als je bij zijn terminal kunt): `cd ~/huisdoku && git pull`
 3. Alleen als `server.js` of `db.js` is veranderd: Restart bij de site in alwaysdata.
+   Nieuwe of veranderde pakketten: `cd ~/huisdoku-pakketten && git pull`. Geen Restart nodig.
 4. Zijn letters, icoontjes of `manifest.json` veranderd, verhoog dan ook `VERSIE` in `public/sw.js`.
 
 ## Open punten
@@ -95,4 +113,4 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 2. De naam is nog niet definitief. Bij een nieuwe naam: zoek op `huisdoku` (ook het testadres `VOOR` in `server.js`, de cookie, de cache en de databasenaam in `db.js`). Laat bestaande spelers hun gegevens houden.
 3. Eigen domein koppelen zodra de naam vaststaat.
 4. Contactadres in "Wat bewaren we van je?".
-5. Later: extra pakketten van 10 nieuwe zaken per niveau. Controleer rechten dan op de server, niet alleen in de app.
+5. Pakketten: besloten repo `huisdoku-pakketten` aanmaken en op alwaysdata klonen als `~/huisdoku-pakketten`. Nog geen echte pakketten geschreven.

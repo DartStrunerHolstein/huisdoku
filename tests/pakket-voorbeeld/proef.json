@@ -1,0 +1,14 @@
+{
+  "id": "proef",
+  "lv": 5,
+  "titel": "Proefpakket (alleen voor de tests)",
+  "kort": "Twee proefzaken om de pakketten te testen. Niet te koop.",
+  "prijs": 5,
+  "zaken": [
+    {"id": "proefkaart", "lv": 5, "ty": "bij", "x": "brief", "n": "de ansichtkaart", "t": "Proef: de gelezen ansichtkaart", "v": "Wie las de ansichtkaart?", "s": "Dit is een proefzaak. Er kwam een ansichtkaart uit Zeeland. Vanochtend lag hij met de plaatjes naar boven, nu met de tekst.", "b": "Hij lag daar zo uitnodigend.", "e": "De kaart hangt nu op de koelkast. Iedereen mag hem lezen."},
+    {"id": "proefplant", "lv": 5, "ty": "naast", "x": "plant", "t": "Proef: de gedraaide plant", "v": "Wie draaide de plant om?", "s": "Dit is een proefzaak. De plant stond altijd met zijn mooiste kant naar het raam. Nu kijkt hij naar de muur.", "b": "Hij moest ook eens wat anders zien.", "e": "De plant staat weer goed. Hij lijkt het niet gemerkt te hebben."}
+  ],
+  "platen": {
+    "proefplant": "p M50_60Q30_40_20_18Q46_22_50_60Z #3fb35d|p M50_60Q70_40_82_16Q54_24_50_60Z #3fb35d|p M50_60Q44_30_52_6Q62_32_50_60Z #2f9a4d|p M32_62H68L62_92H38Z #c47a40|r 28 56 44 10 4 #a65f2a"
+  }
+}

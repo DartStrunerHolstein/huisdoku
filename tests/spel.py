@@ -1,13 +1,9 @@
-"""Alle zaken: precies één oplossing, uit te spelen tot de bekentenis, en geen afgekapte aanwijzingen."""
+"""Alle zaken: precies één oplossing, uit te spelen tot de bekentenis, en geen afgekapte aanwijzingen.
+Met PAKKET_DIR=map ook precies één oplossing voor de zaken in die pakketten."""
 from playwright.sync_api import sync_playwright
-from hulp import Server, account, klaar, niveau, pagina, zet_neer
+import os
+from hulp import UNIEK, Server, account, klaar, niveau, pagina, pakket_zaken, zet_neer
 
-# Telt los van de oplosser van het spel zelf alle mogelijke opstellingen (brute kracht)
-UNIEK = """()=>{const f=huisdoku,fout=[];
-const tel=G=>{let t=0;const n=G.n,p=[];const go=i=>{if(i===n){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}
- for(const c of G.vrij){if(p.some(d=>(d/n|0)===(c/n|0)||d%n===c%n))continue;p.push(c);if(G.ks.every(k=>{const h=Math.max(k.p,k.q??0);return h!==i||f.test(G,k,p[k.p],k.q!=null?p[k.q]:0)}))go(i+1);p.pop()}};go(0);return t};
-for(const z of f.ZAAK)for(let s=0;s<20;s++){const G=f.maak(s*7919+13,z),n=G?tel(G):0;if(n!==1)fout.push(`${z.id} zaadje ${s*7919+13}: ${n} oplossingen`)}
-return fout}"""
 AFGEKAPT = """()=>{const q=s=>document.querySelector(s),uit=[];for(const z of huisdoku.ZAAK)for(let k=0;k<3;k++){huisdoku.laad(z,k>0);q('#start')?.click();
 for(const c of q('#chips').children){c.click();const e=q('#clue');if(e.scrollHeight>e.clientHeight+1)uit.push(z.id+': '+e.innerText.slice(0,80))}}return uit}"""
 
@@ -23,8 +19,13 @@ try:
         b = p.chromium.launch()
         pg = pagina(b, s.url, fouten)
         account(pg)
-        fouten += pg.evaluate(UNIEK)
+        fouten += pg.evaluate(UNIEK, None)
         fouten += pg.evaluate(SPOREN)
+        # met PAKKET_DIR=... ook de zaken uit die pakketten nagerekend (de pakketten zelf staan niet in deze repo)
+        if os.environ.get("PAKKET_DIR"):
+            extra = pakket_zaken(os.environ["PAKKET_DIR"])
+            fouten += [f"pakket: {f}" for f in pg.evaluate(UNIEK, extra)]
+            print(len(extra), "pakketzaken,", len(extra) * 20, "huizen nagerekend")
         zaken = pg.evaluate("huisdoku.ZAAK.map(z=>[z.id,z.lv])")
         print(len(zaken), "zaken,", len(zaken) * 20, "huizen nagerekend")
         for zid, lv in zaken:
