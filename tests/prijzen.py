@@ -59,7 +59,7 @@ try:
         d = o(pg)
         check(d["prijs"].get("tien") == 1 and d["prijs"].get("trouw") == 1 and not d["prijs"].get("alles"), f"tien en trouw verdiend, alles nog niet: {d['prijs']}")
         pg.click("#huis"); pg.wait_for_timeout(300)
-        check("van 16" in pg.inner_text("#prijzen h2") and pg.locator("#prijs figure").count() == 16, "prijzenkast toont 16 prijzen")
+        check("van 17" in pg.inner_text("#prijzen h2") and pg.locator("#prijs figure").count() == 17, "prijzenkast toont 17 prijzen")
         pg.wait_for_timeout(3500)
         check(stand(pg)["data"].get("prijs", {}).get("trouw") == 1, "nieuwe prijzen gaan mee naar de server")
 

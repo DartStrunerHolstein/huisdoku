@@ -214,7 +214,7 @@ try:
         r = api("GET", "ranglijst", koek=k["Bram"])[1]["ik"]
         check(r["zaken"] == 1 and r["punten"] == 20, f"ranglijst telt de pakketzaak ({r})")
         z = {x["id"]: x for x in api("GET", "beheer", koek=k["Anna"])[1]["zaken"]}
-        check(z.get("proefplant", {}).get("spelers") == 1 and z["proefplant"].get("pakket") == "proef" and len(z) == 32, "beheer: pakketzaken bij de zaken")
+        check(z.get("proefplant", {}).get("spelers") == 1 and z["proefplant"].get("pakket") == "proef" and len(z) == 42, "beheer: pakketzaken bij de zaken")
         api("PUT", "stand", {"rev": 0, "data": {"op": {"proefplant": 1}, "uit": {"proefplant": {"t": 50, "z": 1, "r": 1}}}}, k["Dirk"])
         check(api("GET", "ranglijst", koek=k["Dirk"])[1]["ik"]["zaken"] == 0, "zonder het pakket telt de pakketzaak niet")
 
@@ -240,7 +240,7 @@ try:
 
         # ---------- prijzen: 'alle makkelijke' en 'alles' gaan over de vaste zaken ----------
         basis5 = pg.evaluate("huisdoku.ZAAK.filter(z=>z.lv===5&&huisdoku.BASIS.has(z.id)).map(z=>z.id)")
-        check(len(basis5) == 10 and pg.evaluate("huisdoku.ZAAK.length") == 32 and pg.evaluate("huisdoku.BASIS.size") == 30, "30 vaste zaken plus 2 uit het pakket")
+        check(len(basis5) == 10 and pg.evaluate("huisdoku.ZAAK.length") == 42 and pg.evaluate("huisdoku.BASIS.size") == 40, "40 vaste zaken plus 2 uit het pakket")
         pg.evaluate("ids=>huisdoku.voegSamen({op:Object.fromEntries(ids.map(i=>[i,1]))})", basis5[:8] + ["proefkaart"])
         pr = pg.evaluate("huisdoku.opslag().prijs||{}")
         check(not pr.get("lv5"), "8 vaste + 2 pakketzaken is nog geen 'Alle 10 makkelijke zaken'")
@@ -249,13 +249,13 @@ try:
         check(pr.get("lv5") == 1 and not pr.get("alles"), "met alle 10 vaste zaken wel")
         pg.click("#huis")
         pg.wait_for_timeout(400)
-        check("Los alle 30 zaken op" in pg.inner_text("#prijs"), "Meesterspeurder blijft 'alle 30 zaken'")
+        check("Los alle 40 zaken op" in pg.inner_text("#prijs"), "Meesterspeurder blijft 'alle 40 zaken'")
 
         # ---------- uitloggen wist de pakketinhoud op het toestel ----------
         check(p2.evaluate("!!localStorage['huisdoku:bram:pk']"), "pakketinhoud staat per speler op het toestel")
         p2.click("#uit")
         p2.wait_for_timeout(800)
-        check(p2.evaluate("!localStorage['huisdoku:bram:pk']") and p2.evaluate("huisdoku.ZAAK.length") == 30, "na uitloggen is de pakketinhoud weg")
+        check(p2.evaluate("!localStorage['huisdoku:bram:pk']") and p2.evaluate("huisdoku.ZAAK.length") == 40, "na uitloggen is de pakketinhoud weg")
 
         # ---------- intrekken ----------
         check(api("POST", "beheer/pakket", {"actie": "intrekken", "naam": "Bram", "pakket": "proef"}, k["Anna"])[0] == 200, "intrekken via de API")
