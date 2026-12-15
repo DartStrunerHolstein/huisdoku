@@ -10,6 +10,7 @@ const q = {
   gezien: db.prepare('UPDATE speler SET gezien=? WHERE id=?'), nieuwWw: db.prepare('UPDATE speler SET ww=?,herstel=? WHERE id=?'), weg: db.prepare('DELETE FROM speler WHERE id=?'),
   stand: db.prepare('SELECT rev,data FROM stand WHERE speler=?'), standIn: db.prepare('INSERT INTO stand VALUES(?,1,?) ON CONFLICT DO NOTHING'), standBij: db.prepare('UPDATE stand SET rev=rev+1,data=? WHERE speler=? AND rev=?'),
   zicht: db.prepare('UPDATE speler SET zichtbaar=? WHERE id=?'), baas: db.prepare('SELECT id FROM speler WHERE beheer=1'),
+  fbIn: db.prepare('INSERT INTO feedback(speler,soort,tekst,zaak,toestel,tijd) VALUES(?,?,?,?,?,?)'), fbLijst: db.prepare('SELECT f.id,f.soort,f.tekst,f.zaak,f.toestel,f.tijd,f.status,p.naam FROM feedback f LEFT JOIN speler p ON p.id=f.speler ORDER BY f.tijd DESC,f.id DESC LIMIT 500'), fbStatus: db.prepare('UPDATE feedback SET status=? WHERE id=?'),
   // alleen de stukjes van de stand die de ranglijst nodig heeft, niet de hele bewaarde zetten
   alles: db.prepare(`SELECT p.id,p.naam,p.gemaakt,p.gezien,p.zichtbaar,p.beheer,${['op', 'uit', 'prijs', 'dagen'].map(k => `CASE WHEN json_valid(s.data) THEN json_extract(s.data,'$.${k}') END ${k}`).join(',')} FROM speler p LEFT JOIN stand s ON s.speler=p.id`)
 };
@@ -65,6 +66,9 @@ const kaal = r => ({ naam: r.naam, zaken: r.zaken, punten: r.punten, tijd: r.tij
 const dagFmt = (() => { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }) } catch { return null } })();
 const dagVan = ms => dagFmt ? dagFmt.format(ms) : new Date(ms).toISOString().slice(0, 10);
 const procent = (a, n) => n ? Math.round(100 * a / n) : null;
+// Alleen voor de eigenaar: wie dit niet is, krijgt een 403
+const beheerder = r => { const s = wie(r); if (!s.beheer) throw new Fout(403, 'Geen toegang.'); if (tel('beheer' + s.id, 60, 6e4)) throw new Fout(429, 'Even rustig aan.'); return s };
+const schoon = (t, max) => String(t ?? '').normalize('NFKC').replace(/\r\n?/g, '\n').replace(/[^\P{C}\n\t]/gu, '').replace(/[ \t]+\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim().slice(0, max).trim();
 // ---------- de API ----------
 const API = {
   'GET gezond': () => ({ ok: true }),
@@ -111,9 +115,23 @@ const API = {
     if (typeof b.zichtbaar !== 'boolean') throw new Fout(400, 'Dat begreep de server niet.');
     q.zicht.run(b.zichtbaar ? 1 : 0, s.id); rang = null; return { zichtbaar: b.zichtbaar };
   },
+  'POST feedback': async r => {
+    const s = wie(r), b = await lees(r, 6e3), soort = String(b.soort ?? ''), tekst = schoon(b.tekst, 1e4);
+    if (!['idee', 'bug', 'anders'].includes(soort)) throw new Fout(400, 'Kies eerst: idee, bug of iets anders.');
+    if (tekst.length < 3) throw new Fout(400, 'Schrijf iets meer, minstens 3 tekens.');
+    if (tekst.length > 1000) throw new Fout(400, 'Je bericht is te lang. Maak het korter dan 1000 tekens.');
+    if (tel('fb' + s.id, 10, 36e5) || tel('fbip' + ipVan(r), 30, 36e5)) throw new Fout(429, 'Je hebt net veel berichten gestuurd. Probeer het over een uur weer.');
+    const zaak = typeof b.zaak === 'string' && /^[\w-]{1,40}$/.test(b.zaak) ? b.zaak : null, toestel = schoon(b.toestel, 120).replace(/\s+/g, ' ') || null;
+    q.fbIn.run(s.id, soort, tekst, zaak, toestel, Date.now()); return { ok: true };
+  },
+  'POST beheer/feedback': async r => {
+    beheerder(r); const b = await lees(r, 1e3), id = Number(b.id);
+    if (!Number.isInteger(id) || !['nieuw', 'gelezen', 'opgepakt', 'afgewezen'].includes(b.status)) throw new Fout(400, 'Dat begreep de server niet.');
+    if (!q.fbStatus.run(b.status, id).changes) throw new Fout(404, 'Dit bericht bestaat niet meer.'); return { ok: true };
+  },
   // Overzicht voor de eigenaar. Nooit wachtwoorden, herstelcodes of sessies.
   'GET beheer': r => {
-    const s = wie(r); if (!s.beheer) throw new Fout(403, 'Geen toegang.'); if (tel('beheer' + s.id, 60, 6e4)) throw new Fout(429, 'Even rustig aan.');
+    beheerder(r);
     const R = reken(), baas = new Set(q.baas.all().map(x => x.id)), nu = Date.now(), vandaag = dagVan(nu), D = 864e5, l = R.rijen, sinds = (k, ms) => l.filter(x => nu - x[k] < ms).length;
     const dagen = Array.from({ length: 30 }, (_, i) => new Date(Date.parse(vandaag) - (29 - i) * D).toISOString().slice(0, 10)), per = new Map(dagen.map(d => [d, 0]));
     for (const x of l) { const d = dagVan(x.gemaakt); if (per.has(d)) per.set(d, per.get(d) + 1) }
@@ -125,6 +143,7 @@ const API = {
       perDag: dagen.map(dag => ({ dag, n: per.get(dag) })),
       zaken: R.Z.lijst.map(z => { const t = R.zs.get(z.id); return { id: z.id, lv: z.lv, titel: z.titel, spelers: t.n, gemTijd: t.tn ? Math.round(t.t / t.tn) : null, zonderHint: procent(t.z, t.n), raak: procent(t.r, t.n) } }),
       prijzen: R.Z.prijs.map(x => ({ id: x.id, titel: x.titel, spelers: R.ps.get(x.id) })),
+      feedback: q.fbLijst.all(),
       spelers: [...l].sort((a, b) => b.gezien - a.gezien).slice(0, 5000).map(x => ({ naam: x.naam, gemaakt: x.gemaakt, gezien: x.gezien, zaken: x.zaken, punten: x.punten, tijd: x.tijd, prijzen: x.prijzen, dagen: x.dagen, zichtbaar: x.zichtbaar, beheer: baas.has(x.id) }))
     };
   }
