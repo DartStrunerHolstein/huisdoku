@@ -21,6 +21,11 @@ try:
         account(pg)
         fouten += pg.evaluate(UNIEK, None)
         fouten += pg.evaluate(SPOREN)
+        # nog eens op het gekozen figuur tikken laat het los; tikken op een tegel zet dan niemand neer
+        fouten += pg.evaluate("""()=>{const f=huisdoku,uit=[];f.laad(f.ZAAK[0]);const b=document.querySelector('#chips [data-i="1"]');
+          b.click();if(b.getAttribute('aria-pressed')!=='true')uit.push('figuur niet gekozen');b.click();
+          if(b.getAttribute('aria-pressed')!=='false')uit.push('figuur niet losgelaten');
+          if(!/Tik op een figuur/.test(document.querySelector('#clue').innerText))uit.push('geen uitleg zonder figuur');return uit}""")
         # met PAKKET_DIR=... ook de zaken uit die pakketten nagerekend (de pakketten zelf staan niet in deze repo)
         if os.environ.get("PAKKET_DIR"):
             extra = pakket_zaken(os.environ["PAKKET_DIR"])

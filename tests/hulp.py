@@ -91,7 +91,7 @@ def zet_neer(pg, aantal=None):
     """Zet de eerste `aantal` figuren (of iedereen) op hun goede tegel, door echt te tikken."""
     for i, c in list(enumerate(pg.evaluate("huisdoku.G.sol")))[:aantal]:
         x, y = pg.evaluate("c=>{const n=huisdoku.G.n,q=huisdoku.P(c%n+.5,(c/n|0)+.5),r=document.querySelector('#cv').getBoundingClientRect();return[q[0]+r.left,q[1]+r.top]}", c)
-        pg.evaluate("i=>document.querySelector(`#chips [data-i='${i}']`).click()", i)
+        pg.evaluate("i=>{const b=document.querySelector(`#chips [data-i='${i}']`);if(b.getAttribute('aria-pressed')!=='true')b.click()}", i)
         pg.mouse.click(x, y)
 
 
