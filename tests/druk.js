@@ -2,7 +2,7 @@
 // N spelers: account maken, pagina laden, 25 keer opslaan zoals tijdens het spelen, opnieuw inloggen en eigen voortgang controleren
 const [U, N] = [process.argv[2], +process.argv[3]], slaap = ms => new Promise(r => setTimeout(r, ms)), tijd = {}; let fout = 0;
 const doe = async (wat, pad, ip, o = {}) => {
-  const a = performance.now(), r = await fetch(U + pad, { ...o, headers: { 'Content-Type': 'application/json', 'X-Real-IP': ip, ...o.headers } }), t = await r.text();
+  const a = performance.now(), r = await fetch(U + pad, { ...o, headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip, ...o.headers } }), t = await r.text();
   (tijd[wat] ??= []).push(performance.now() - a); if (!r.ok) { fout++; console.log(wat, r.status, t.slice(0, 90)) } return [r, t];
 };
 const koek = r => r.headers.get('set-cookie').split(';')[0];
