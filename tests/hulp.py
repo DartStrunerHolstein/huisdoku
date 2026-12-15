@@ -51,6 +51,17 @@ def account(pg, naam="Tester", ww="geheim-huis-7"):
     return code
 
 
+def niveau(pg, lv=5):
+    """Klapt op de startpagina het niveau open (een open niveau klik je dicht, dus alleen als het nog dicht is)."""
+    kaart = pg.locator(f'[data-lv="{lv}"]')
+    if kaart.get_attribute("aria-expanded") == "true":
+        return
+    ander = pg.locator('#nivo [aria-expanded="true"]')
+    if ander.count():
+        ander.click()
+    kaart.click()
+
+
 def zet_neer(pg, aantal=None):
     """Zet de eerste `aantal` figuren (of iedereen) op hun goede tegel, door echt te tikken."""
     for i, c in list(enumerate(pg.evaluate("huisdoku.G.sol")))[:aantal]:

@@ -1,6 +1,6 @@
 """Account maken, twee toestellen, zonder internet, herstelcode, uitloggen en verwijderen."""
 from playwright.sync_api import sync_playwright
-from hulp import Server, account, klaar, pagina, zet_neer
+from hulp import Server, account, klaar, niveau, pagina, zet_neer
 
 fouten, s = [], Server(8771).aan()
 
@@ -19,7 +19,11 @@ def inloggen(pg, naam, ww):
     pg.wait_for_timeout(900)
 
 
-status = lambda pg, z: pg.inner_text(f'[data-z="{z}"] small')
+def status(pg, z):
+    niveau(pg)
+    return pg.inner_text(f'[data-z="{z}"] small')
+
+
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -30,7 +34,7 @@ try:
         een.wait_for_timeout(300)
         check("8 tekens" in een.inner_text("#inlog .fout"), "te kort wachtwoord wordt geweigerd")
         code = account(een)
-        een.click('[data-z="koek"]'); een.click("#start"); zet_neer(een); een.wait_for_timeout(300)
+        niveau(een); een.click('[data-z="koek"]'); een.click("#start"); zet_neer(een); een.wait_for_timeout(300)
         een.click(f'[data-w="{een.evaluate("huisdoku.G.dader")}"]'); een.click("#alz")
         een.click('[data-z="jas"]'); een.click("#start"); zet_neer(een, 2); een.wait_for_timeout(4000)
 
