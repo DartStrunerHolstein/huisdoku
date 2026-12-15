@@ -250,6 +250,7 @@ const API = {
   }
 };
 // ---------- bestanden ----------
+const BEHEERPAGINA = new Set(['/beheer.html']);
 const SOORT = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/manifest+json; charset=utf-8', png: 'image/png', woff: 'font/woff', txt: 'text/plain; charset=utf-8' }, kast = new Map();
 const bestand = p => {
   if (!/^\/(letters\/)?[\w-]+\.[a-z]+$/.test(p)) return null; const f = path.join(PUB, p); let st; try { st = fs.statSync(f) } catch { return null }
@@ -277,8 +278,10 @@ const server = http.createServer(async (r, w) => {
     return;
   }
   if (r.method !== 'GET' && r.method !== 'HEAD') { w.statusCode = 405; return w.end() }
+  // de beheerpagina bestaat alleen voor een ingelogde beheerder; voor alle anderen is het een gewone 404
+  const geheim = BEHEERPAGINA.has(p); if (geheim) { let s = null; try { s = wie(r) } catch { } if (!s?.beheer) { w.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return w.end('Deze pagina bestaat niet.') } }
   const k = bestand(p === '/' ? '/index.html' : p); if (!k) { w.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return w.end('Deze pagina bestaat niet.') }
-  w.setHeader('Content-Type', k.soort); w.setHeader('ETag', k.tag); w.setHeader('Cache-Control', k.vast ? 'public, max-age=31536000' : 'no-cache'); if (k.csp) w.setHeader('Content-Security-Policy', k.csp);
+  w.setHeader('Content-Type', k.soort); w.setHeader('ETag', k.tag); w.setHeader('Cache-Control', geheim ? 'private, no-store' : k.vast ? 'public, max-age=31536000' : 'no-cache'); if (k.csp) w.setHeader('Content-Security-Policy', k.csp);
   if ((r.headers['if-none-match'] || '').includes(k.tag.slice(1, -1))) { w.statusCode = 304; return w.end() }
   let d = k.d; if (k.gz) { w.setHeader('Vary', 'Accept-Encoding'); if (/gzip/.test(r.headers['accept-encoding'] || '')) { d = k.gz; w.setHeader('Content-Encoding', 'gzip') } }
   w.setHeader('Content-Length', d.length); w.end(r.method === 'HEAD' ? undefined : d);

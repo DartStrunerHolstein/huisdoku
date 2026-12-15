@@ -42,6 +42,16 @@ def velden(o):
     return set().union(*map(velden, o)) if isinstance(o, list) else set()
 
 
+def ruw(url, koek=None, methode="GET"):
+    """Een gewoon verzoek naar een pagina: status, kopjes en inhoud."""
+    v = urllib.request.Request(url, method=methode, headers={"Cookie": "huisdoku=" + koek} if koek else {})
+    try:
+        with urllib.request.urlopen(v, timeout=5) as a:
+            return a.status, a.headers, a.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, e.read().decode()
+
+
 def beheerder(naam, wat="beheerder"):
     return subprocess.run(["node", "beheer.js", wat, naam], cwd=WORTEL, env={**os.environ, "DATA_DIR": s.map}, capture_output=True, text=True).stdout
 
@@ -84,6 +94,23 @@ try:
     check(api("GET", "beheer", koek=k["Anna"]) [:2] == (403, {"fout": "Geen toegang."}), "beheer geeft 403 voor een gewone speler")
     check(api("GET", "ik", koek=k["Anna"])[1] == {"naam": "Anna"}, "api/ik zonder beheer-veld voor een gewone speler")
     check("beheerder" in beheerder("anna"), "node beheer.js beheerder")
+    # beheer.html: alleen een ingelogde beheerder krijgt de pagina, iedereen anders een gewone 404
+    gewoon404 = ruw(s.url + "bestaat-niet.html")[2]
+    adressen = [s.url + "beheer.html", s.url.replace("/huisdoku/", "/") + "beheer.html", s.url + "beheer.html?x=1"]
+    for wie, koek in [("zonder login", None), ("gewone speler", k["Bram"]), ("verzonnen sessie", "x" * 43)]:
+        for url in adressen:
+            for m in ("GET", "HEAD"):
+                code, kop, body = ruw(url, koek, m)
+                check(code == 404 and (m == "HEAD" or body == gewoon404) and "no-store" in (kop.get("Cache-Control") or ""), f"beheer.html {m} {wie} ({url.split(':', 2)[2].split('/', 1)[1]}): {code}")
+    code, kop, body = ruw(s.url + "beheer.html", k["Anna"])
+    check(code == 200 and "<script>" in body and "no-store" in kop.get("Cache-Control", ""), f"beheer.html voor de beheerder: {code}, niet bewaard in een cache")
+    # elk verzoek dat beheergegevens ophaalt of wijzigt, controleert op de server of je beheerder bent
+    verzoeken = [("GET", "beheer", None), ("POST", "beheer/feedback", {"id": 1, "status": "klaar"}), ("POST", "beheer/pakket", {"actie": "geef", "naam": "Bram", "pakket": "proef"}),
+                 ("POST", "beheer/pakket", {"actie": "weg", "aanvraag": 1}), ("POST", "beheer/pakket", {"actie": "intrekken", "naam": "Bram", "pakket": "proef"})]
+    for m, pad, body in verzoeken:
+        for wie, koek, moet in [("zonder login", None, 401), ("gewone speler", k["Bram"], 403), ("verzonnen sessie", "x" * 43, 401)]:
+            code, antw, _ = api(m, pad, body, koek)
+            check(code == moet and set(antw) == {"fout"}, f"{m} api/{pad} {wie}: {code}")
     check(api("GET", "ik", koek=k["Anna"])[1] == {"naam": "Anna", "beheer": True}, "api/ik geeft beheer:true")
     check(api("GET", "ik", koek=k["Bram"])[1] == {"naam": "Bram"}, "api/ik zonder beheer voor anderen")
     code, b, _ = api("GET", "beheer", koek=k["Anna"])
@@ -92,7 +119,7 @@ try:
     check(t.get("nieuw") == {"dag": 6, "week": 6, "maand": 6} and t.get("actief", {}).get("dag") == 6, "nieuw en actief")
     check(len(b.get("perDag", [])) == 30 and b["perDag"][-1]["n"] == 6, "accounts per dag")
     z = {x["id"]: x for x in b.get("zaken", [])}
-    check(len(z) == 30 and "nep" not in z and z["pan"]["spelers"] == 3 and z["pan"]["gemTijd"] == 45 and z["taart"]["titel"] == "De aangesneden taart", "per zaak, met titels uit het spel")
+    check(len(z) == 40 and "nep" not in z and z["pan"]["spelers"] == 3 and z["pan"]["gemTijd"] == 45 and z["taart"]["titel"] == "De aangesneden taart", "per zaak, met titels uit het spel")
     check(z["vaas"]["zonderHint"] == 0 and z["vaas"]["raak"] == 100 and z["koek"]["gemTijd"] == 60 and z["sok"]["gemTijd"] is None, "procenten en tijden per zaak")
     p = {x["id"]: x["spelers"] for x in b.get("prijzen", [])}
     check(p.get("eerste") == 2 and p.get("alleen") == 1 and "x1" not in p, "prijzen per soort, onbekende niet")
@@ -111,20 +138,19 @@ try:
                 cx.add_cookies([{"name": "huisdoku", "value": koek, "url": s.url}])
             pg = cx.new_page()
             pg.on("pageerror", lambda e: fouten.append(f"scriptfout: {e}"))
-            pg.on("console", lambda m: m.type == "error" and not re.search(r"status of 40[13]", m.text) and fouten.append(f"console: {m.text}"))
+            pg.on("console", lambda m: m.type == "error" and not re.search(r"status of 40[134]", m.text) and fouten.append(f"console: {m.text}"))
             pg.on("request", lambda r: None if r.url.startswith(("http://localhost", "data:")) else fouten.append(f"verzoek naar buiten: {r.url}"))
             pg.on("console", lambda m: "Content Security Policy" in m.text and fouten.append(f"CSP: {m.text}"))
             pg.goto(s.url + "beheer.html")
             pg.wait_for_timeout(500)
             return pg
 
-        pg = open_(None)
-        check("Log eerst in in het spel" in pg.inner_text("#melding") and pg.get_attribute("#melding a", "href") == "./", "niet ingelogd")
-        check("Geen toegang." in open_(k["Bram"]).inner_text("#melding"), "gewone speler ziet geen cijfers")
+        check(open_(None).inner_text("body").strip() == "Deze pagina bestaat niet.", "niet ingelogd: in de browser een gewone 404")
+        check(open_(k["Bram"]).inner_text("body").strip() == "Deze pagina bestaat niet.", "gewone speler: in de browser een gewone 404")
         pg = open_(k["Anna"])
         tegels = pg.inner_text("#tegels")
         check("6\nAccounts" in tegels and "11\nZaken opgelost" in tegels and "9 min" in tegels, "tegels met de totalen")
-        check(pg.locator("#zaken tbody tr").count() == 30 and pg.locator("#staaf div").count() == 30, "zaken en staafjes")
+        check(pg.locator("#zaken tbody tr").count() == 40 and pg.locator("#staaf div").count() == 30, "zaken en staafjes")
         pg.click("#spelers th button[data-k=naam]")
         check(pg.inner_text("#spelers tbody tr:first-child td:first-child").startswith("Anna"), "sorteren op naam")
         pg.click("#spelers th button[data-k=punten]")
@@ -138,6 +164,7 @@ try:
         check(smal.evaluate("document.documentElement.scrollWidth") <= 375, "op 375 breed schuift alleen de tabel, niet de pagina")
         beheerder("Cor", "gewoon")
         check(api("GET", "beheer", koek=k["Cor"])[0] == 403, "node beheer.js gewoon haalt de rol weg")
+        check(ruw(s.url + "beheer.html", k["Cor"])[0] == 404, "zonder de rol is beheer.html meteen weer een 404")
         br.close()
 
     api("POST", "weg", {"wachtwoord": WW}, k["Fien"])
