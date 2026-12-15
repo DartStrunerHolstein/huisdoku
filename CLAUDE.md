@@ -80,8 +80,8 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 
 ## Open punten
 
-2. Nog niet getest op een echte telefoon: slepen, geluid, installeren op het beginscherm.
-3. De naam is nog niet definitief. Bij een nieuwe naam: zoek op `huisdoku` (ook het testadres `VOOR` in `server.js`, de cookie, de cache en de databasenaam in `db.js`). Laat bestaande spelers hun gegevens houden.
-4. Eigen domein koppelen zodra de naam vaststaat.
-5. Contactadres in "Wat bewaren we van je?".
+1. Nog niet getest op een echte telefoon: slepen, geluid, installeren op het beginscherm.
+2. De naam is nog niet definitief. Bij een nieuwe naam: zoek op `huisdoku` (ook het testadres `VOOR` in `server.js`, de cookie, de cache en de databasenaam in `db.js`). Laat bestaande spelers hun gegevens houden.
+3. Eigen domein koppelen zodra de naam vaststaat.
+4. Contactadres in "Wat bewaren we van je?".
 5. Later: extra pakketten van 10 nieuwe zaken per niveau. Controleer rechten dan op de server, niet alleen in de app.
