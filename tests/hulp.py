@@ -39,6 +39,12 @@ for(const z of zs||f.ZAAK)for(let s=0;s<20;s++){const G=f.maak(s*7919+13,z),n=G?
 return fout}"""
 
 
+def pakket_platen(map_):
+    """De namen van alle plaatjes uit de pakketbestanden in een map."""
+    import json
+    return [k for f in sorted(Path(map_).glob("*.json")) for k in json.loads(f.read_text(encoding="utf-8")).get("platen", {})]
+
+
 def pakket_zaken(map_):
     """Alle zaken uit de pakketbestanden in een map (voor de controle op precies één oplossing)."""
     import json

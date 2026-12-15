@@ -2,7 +2,7 @@
 Met PAKKET_DIR=map ook precies één oplossing voor de zaken in die pakketten."""
 from playwright.sync_api import sync_playwright
 import os
-from hulp import UNIEK, Server, account, klaar, niveau, pagina, pakket_zaken, zet_neer
+from hulp import UNIEK, Server, account, klaar, niveau, pagina, pakket_platen, pakket_zaken, zet_neer
 
 AFGEKAPT = """()=>{const q=s=>document.querySelector(s),uit=[];for(const z of huisdoku.ZAAK)for(let k=0;k<3;k++){huisdoku.laad(z,k>0);q('#start')?.click();
 for(const c of q('#chips').children){c.click();const e=q('#clue');if(e.scrollHeight>e.clientHeight+1)uit.push(z.id+': '+e.innerText.slice(0,80))}}return uit}"""
@@ -25,6 +25,11 @@ try:
         if os.environ.get("PAKKET_DIR"):
             extra = pakket_zaken(os.environ["PAKKET_DIR"])
             fouten += [f"pakket: {f}" for f in pg.evaluate(UNIEK, extra)]
+            # elke pakketzaak heeft een bestaand spoor (behalve bij een voorwerp) en een plaatje
+            platen = pakket_platen(os.environ["PAKKET_DIR"])
+            fouten += [f"pakket: {f}" for f in pg.evaluate("""([zs,pl])=>zs.flatMap(z=>[
+              ...(z.ty!=='bij'&&!z.sp?[z.id+': geen sp']:[]),...(z.sp&&!huisdoku.SPOOR[z.sp]?[z.id+': spoor '+z.sp+' bestaat niet']:[]),
+              ...(z.ty!=='bij'&&!pl.includes(z.id)?[z.id+': geen plaatje']:[])])""", [extra, platen])]
             print(len(extra), "pakketzaken,", len(extra) * 20, "huizen nagerekend")
         zaken = pg.evaluate("huisdoku.ZAAK.map(z=>[z.id,z.lv])")
         print(len(zaken), "zaken,", len(zaken) * 20, "huizen nagerekend")

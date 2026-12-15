@@ -109,6 +109,7 @@ const keur = (j, bestand, V, bezet) => {
     if (z.ty === 'op' && !(V.zit.has(z.x) && V.thuis.has(z.x))) return `${w}: "${z.x}" is geen meubel om op te staan`;
     if (z.ty === 'naast' && !V.thuis.has(z.x)) return `${w}: meubel "${z.x}" bestaat niet`;
     if (z.ty === 'bij' && !(z.x === 'bello' || (typeof z.x === 'string' && NAAM.test(z.x) && !V.fam.has(z.x) && !V.thuis.has(z.x) && (V.plaat.has(z.x) || Object.hasOwn(pl, z.x) || ['taart', 'vaas', 'cadeau'].includes(z.x))))) return `${w}: voorwerp "${z.x}" heeft geen tekening`;
+    if (z.ty !== 'bij' && !Object.hasOwn(pl, z.id)) return `${w}: plaatje "${z.id}" ontbreekt in platen`;
     if (z.ty === 'bij' && !zin(z.n, 60)) return `${w}: n (naam van het voorwerp) ontbreekt`;
     for (const k of ['t', 'v']) if (!zin(z[k], 100)) return `${w}: ${k} ontbreekt of is te lang`;
     for (const k of ['s', 'b', 'e']) if (!zin(z[k], 600)) return `${w}: ${k} ontbreekt of is te lang`;
