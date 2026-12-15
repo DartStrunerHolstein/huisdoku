@@ -61,12 +61,18 @@ Toon: huiselijk, droog, zonder geweld. Noem geen voornaam in het verhaal als die
 - **Beheerder**: kolom `beheer` in `speler`, alleen te zetten met `node beheer.js beheerder NAAM`. Die ziet `beheer:true` in `api/ik` en mag `beheer.html` en `api/beheer` openen; anderen krijgen 403. Nooit wachtwoorden, herstelcodes of sessies in `api/beheer`.
 - Nieuwe kolommen komen er bij het starten vanzelf bij (`PRAGMA table_info`, dan `ALTER TABLE`). Na een verandering in `server.js` of `db.js` moet de site opnieuw starten (Restart in alwaysdata).
 
+## Feedback
+
+- Spelers sturen een idee, bug of iets anders via "Feedback geven" (beginscherm en dossier). `POST /api/feedback` bewaart soort, tekst (3-1000), zaak en een korte toestelregel in tabel `feedback`; 10 per uur per speler, 30 per uur per IP. Verwijdert een speler zijn account, dan blijft het bericht staan zonder naam.
+- De beheerder ziet alles in `GET /api/beheer` (`feedback`), zet de status met `POST /api/beheer/feedback` en kopieert het als tekst op `beheer.html`. In de terminal: `node beheer.js feedback [nieuw|alles]`.
+
 ## Testen
 
 ```
 python3 tests/spel.py       # 600 huizen nagerekend, alle 30 zaken uitgespeeld, aanwijzingen passen
 python3 tests/accounts.py   # accounts, twee toestellen, offline, herstelcode, verwijderen
 python3 tests/beheer.py     # ranglijst, punten, zichtbaar, beheerdersrol, beheer.html
+python3 tests/feedback.py   # feedback versturen, beheer, status, terminal
 python3 tests/druk.py 100   # 100 spelers tegelijk (zonder getal: 20)
 ```
 

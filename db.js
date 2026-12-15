@@ -13,7 +13,9 @@ db.exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=DELETE; PRAGMA synchronou
 CREATE TABLE IF NOT EXISTS speler(id INTEGER PRIMARY KEY, naam TEXT NOT NULL, sleutel TEXT NOT NULL UNIQUE, ww TEXT NOT NULL, herstel TEXT NOT NULL, gemaakt INTEGER NOT NULL, gezien INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessie(hash TEXT PRIMARY KEY, speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, tot INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessie_speler ON sessie(speler);
-CREATE TABLE IF NOT EXISTS stand(speler INTEGER PRIMARY KEY REFERENCES speler(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);`);
+CREATE TABLE IF NOT EXISTS stand(speler INTEGER PRIMARY KEY REFERENCES speler(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, speler INTEGER REFERENCES speler(id) ON DELETE SET NULL, soort TEXT NOT NULL CHECK(soort IN ('idee','bug','anders')), tekst TEXT NOT NULL CHECK(length(tekst)<=1000), zaak TEXT, toestel TEXT CHECK(length(toestel)<=120), tijd INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'nieuw' CHECK(status IN ('nieuw','gelezen','opgepakt','afgewezen')));
+CREATE INDEX IF NOT EXISTS feedback_tijd ON feedback(tijd);`);
 // Nieuwe kolommen voor oude bestanden: zichtbaar op de ranglijst, en beheerder (mag de beheerpagina zien)
 for (const [k, def] of [['zichtbaar', 'INTEGER NOT NULL DEFAULT 1'], ['beheer', 'INTEGER NOT NULL DEFAULT 0']])
   if (!db.prepare('PRAGMA table_info(speler)').all().some(c => c.name === k)) try { db.exec(`ALTER TABLE speler ADD COLUMN ${k} ${def}`) } catch (e) { if (!/duplicate column/i.test(e.message)) throw e }

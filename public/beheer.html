@@ -57,6 +57,16 @@ td.leeg{color:var(--soft)}
 .zoek span{color:var(--soft);font-size:14px;font-weight:600}
 .lv{display:inline-block;min-width:24px;text-align:center;border-radius:8px;background:var(--bg);font-weight:800;font-size:13px;padding:1px 6px}
 .ster{color:#c98a00}
+.fbtel{display:flex;flex-wrap:wrap;gap:6px 8px}.fbtel .tel{background:var(--card);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:600}.fbtel b{font-weight:800}
+.fbbalk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+select{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;box-shadow:inset 0 0 0 2px var(--line);border-radius:12px;min-height:44px;padding:0 10px}
+#fbl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#fbl li{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.fbkop{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft);font-weight:600}
+.fbtekst{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.fbkop span,.fbonder span{overflow-wrap:anywhere}
+.fbonder{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:600}
+.soort{border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px;color:var(--on)}.soort.idee{background:#ffd02e}.soort.bug{background:#ff9a8a}.soort.anders{background:#b9e0ff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div><span><h1>Beheer</h1><p id="stand">Huisdoku in cijfers</p></span><button id="vers" type="button">Vernieuwen</button></div></header>
@@ -64,6 +74,7 @@ td.leeg{color:var(--soft)}
 <p id="melding" hidden></p>
 <div id="inhoud" hidden>
 <section><h2>Totalen</h2><div id="tegels"></div></section>
+<section id="feedback"><h2>Feedback</h2><div id="fbtel" class="fbtel"></div><div class="fbbalk"><select id="fbs" aria-label="Soort"><option value="">Alle soorten</option><option value="idee">Idee</option><option value="bug">Bug</option><option value="anders">Iets anders</option></select><select id="fbt" aria-label="Status"><option value="">Alle statussen</option><option value="nieuw">Nieuw</option><option value="gelezen">Gelezen</option><option value="opgepakt">Opgepakt</option><option value="afgewezen">Afgewezen</option></select><button type="button" id="fbkopie">Kopieer als tekst</button><span id="fbaantal" class="zoek"></span></div><ul id="fbl"></ul></section>
 <section><h2>Nieuwe accounts per dag</h2><div class="vak"><div id="staaf" role="img"></div><div id="assen"><span></span><span>vandaag</span></div></div></section>
 <section><h2>Zaken</h2><div class="rol"><table id="zaken"></table></div></section>
 <section><h2>Prijzen</h2><div class="rol"><table id="prijzen"></table></div></section>
@@ -101,6 +112,22 @@ const spelerTabel=tabel($('#spelers'),[
  {k:'gemaakt',t:'Gemaakt',f:datum},{k:'gezien',t:'Laatst gezien',f:wanneer},{k:'zichtbaar',t:'Ranglijst',f:v=>v?'ja':'verborgen'}],
  ()=>{const z=zoekNaam();return z?data.spelers.filter(s=>s.naam.toLowerCase().includes(z)):data.spelers},['gezien',true]);
 const spelers=()=>{spelerTabel();const z=zoekNaam(),n=z?data.spelers.filter(s=>s.naam.toLowerCase().includes(z)).length:data.spelers.length;$('#telling').textContent=z?`${n} van ${data.spelers.length} spelers`:`${data.spelers.length} spelers, de laatst geziene bovenaan`};
+const SRT={idee:'Idee',bug:'Bug',anders:'Iets anders'},STA={nieuw:'Nieuw',gelezen:'Gelezen',opgepakt:'Opgepakt',afgewezen:'Afgewezen'};
+const fbZichtbaar=()=>{const s=$('#fbs').value,t=$('#fbt').value;return data.feedback.filter(f=>(!s||f.soort===s)&&(!t||f.status===t))};
+const fbDatum=ms=>new Date(ms).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})+' '+new Date(ms).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const zaakNaam=id=>{if(!id)return'';const z=data.zaken.find(x=>x.id===id);return z?z.titel:id};
+const fbTekst=f=>`[${f.soort}] [${f.status}] ${fbDatum(f.tijd)} ${f.naam||'anoniem'} (${zaakNaam(f.zaak)||'geen zaak'}): ${f.tekst.replace(/\s*\n\s*/g,' / ')}`;
+const feedback=()=>{
+ const l=data.feedback,w=fbZichtbaar();
+ $('#fbtel').innerHTML=[...Object.keys(SRT).map(k=>[SRT[k],l.filter(f=>f.soort===k).length]),...Object.keys(STA).map(k=>[STA[k],l.filter(f=>f.status===k).length])].map(([n,a])=>`<span class="tel"><b>${a}</b> ${n}</span>`).join('');
+ $('#fbaantal').textContent=`${w.length} van ${l.length} getoond`;
+ $('#fbl').innerHTML=w.length?w.map(f=>`<li><div class="fbkop"><span class="soort ${f.soort}">${SRT[f.soort]}</span><span>${fbDatum(f.tijd)}</span><span>${f.naam?esc(f.naam):'<i>anoniem</i>'}</span>${f.zaak?`<span>${esc(zaakNaam(f.zaak))}</span>`:''}</div><p class="fbtekst">${esc(f.tekst)}</p><div class="fbonder"><span>${f.toestel?esc(f.toestel):'Toestel onbekend'}</span><label>Status <select data-id="${f.id}" aria-label="Status van dit bericht">${Object.keys(STA).map(k=>`<option value="${k}"${k===f.status?' selected':''}>${STA[k]}</option>`).join('')}</select></label></div></li>`).join(''):'<li class="leeg">Geen feedback gevonden.</li>';
+};
+$('#fbs').addEventListener('change',()=>data&&feedback());$('#fbt').addEventListener('change',()=>data&&feedback());
+$('#fbl').addEventListener('change',async e=>{const s=e.target.closest('select[data-id]');if(!s)return;const f=data.feedback.find(x=>x.id===+s.dataset.id),oud=f.status;f.status=s.value;s.disabled=true;
+ try{const a=await fetch('api/beheer/feedback',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:f.id,status:s.value})});if(!a.ok)throw 0}catch(x){f.status=oud;alert('Het bewaren lukte niet. Probeer het zo nog eens.')}
+ feedback()});
+$('#fbkopie').addEventListener('click',async()=>{const b=$('#fbkopie'),x=fbZichtbaar().map(fbTekst).join('\n');try{await navigator.clipboard.writeText(x);b.textContent='Gekopieerd'}catch(e){b.textContent='Kopiëren lukt niet'}setTimeout(()=>b.textContent='Kopieer als tekst',2000)});
 const toon=()=>{
  const t=data.totaal;
  $('#tegels').innerHTML=[[t.accounts,'Accounts'],[t.nieuw.dag,'Nieuw vandaag'],[t.nieuw.week,'Nieuw in 7 dagen'],[t.nieuw.maand,'Nieuw in 30 dagen'],[t.actief.dag,'Actief in 24 uur'],[t.actief.week,'Actief in 7 dagen'],[t.actief.maand,'Actief in 30 dagen'],
@@ -110,7 +137,7 @@ const toon=()=>{
  $('#staaf').setAttribute('aria-label',`${som} nieuwe accounts in de laatste 30 dagen`);
  $('#assen span').textContent=datum(Date.parse(data.perDag[0].dag));
  $('#stand').textContent='Bijgewerkt '+new Date(data.nu).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
- zaakTabel();prijsTabel();spelers();
+ zaakTabel();prijsTabel();spelers();feedback();
 };
 const melding=t=>{$('#melding').innerHTML=t;$('#melding').hidden=false;$('#inhoud').hidden=true};
 const laad=async()=>{

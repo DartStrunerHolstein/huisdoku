@@ -132,6 +132,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <details><summary>Hoe tellen de punten?</summary><p>Elke opgeloste zaak telt één keer: makkelijk 10 punten, gemiddeld 15, pittig 20. Lukte het een keer zonder hint, dan komen er 5 bij. Wees je meteen de goede aan, nog eens 5.</p><p>De tijd is je beste tijd per zaak, bij elkaar opgeteld. Alleen ingelogde spelers zien de ranglijst.</p></details></section>
 <section id="app2"><h2>Je account</h2><p id="accstat"></p><div class="rij"><button type="button" id="uit">Uitloggen</button><button type="button" id="weg">Account verwijderen</button></div><p id="beheerlink" hidden><a href="beheer.html">Naar de beheerpagina</a></p>
 <form id="wegvak" hidden novalidate><p>Je account en al je voortgang verdwijnen. Dit kan niet ongedaan worden gemaakt.</p><label>Je wachtwoord<input type="password" id="wegww" autocomplete="current-password"></label><p class="fout" role="alert" hidden></p><div class="rij"><button style="background:#c3122f;color:#fff">Definitief verwijderen</button><button type="button" id="tochniet">Toch niet</button></div></form></section>
+<section id="app3"><h2>Feedback</h2><p>Een idee, of werkt er iets niet? Laat het ons weten.</p><button type="button" id="fbknop">Feedback geven</button></section>
 <button type="button" id="geluid" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg><span></span></button></div></div>
 <style>
 #poort{position:fixed;inset:0;z-index:9;background:light-dark(#e8809b,#5c1533);overflow:auto;display:grid;justify-items:center;align-content:start;padding:max(20px,env(safe-area-inset-top)) 16px 32px}
@@ -147,6 +148,20 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #code{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:12px;padding:14px 8px;text-align:center;margin:0 0 12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 #poort details{width:min(100%,420px);margin-top:14px;color:light-dark(#430b22,#ffe3ea);font-size:15px}#poort summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#poort details p{margin:0 0 8px}
 #app2{margin-top:30px}#app2 .rij{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#app2 p{margin:0;max-width:60ch}#wegvak{margin-top:12px;background:var(--card);border-radius:16px;padding:14px;max-width:420px}#wegvak label{display:block;font-weight:600;margin:10px 0}
+#fbknop{margin-top:10px}#app3{margin-top:30px}#app3 p{margin:0 0 10px;max-width:60ch}
+#fb{position:fixed;inset:0;z-index:10;background:rgba(30,6,16,.55);overflow:auto;display:grid;justify-items:center;align-items:start;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+#fb[hidden]{display:none}
+#fbvorm{width:min(100%,460px);background:var(--card);border-radius:20px;padding:18px;margin-top:4vh}
+#fbvorm h2{margin:0 0 4px}#fbvorm p{margin:0 0 12px}
+#fbsoort{display:grid;gap:8px;margin:0 0 12px;border:0;padding:0}
+#fbsoort button{display:block;width:100%;text-align:left;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);padding:10px 14px;min-height:56px}
+#fbsoort button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+#fbsoort b{display:block;font-weight:800}#fbsoort span{display:block;font-weight:400;font-size:14px;opacity:.85}
+#fbtekst{display:block;width:100%;min-height:130px;resize:vertical;font:400 16px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#fbtel{display:block;text-align:right;font-size:14px;color:var(--soft);margin:4px 0 12px}
+#fbvorm .fout{background:#c3122f;color:#fff;border-radius:12px;padding:9px 12px;margin:0 0 12px;font-weight:600}
+#fbvorm .rij{display:flex;gap:8px;flex-wrap:wrap}#fbvorm .rij .ga{flex:1 1 160px;width:auto}#fbvorm .rij .nee{flex:0 0 auto}
+#fbdank{font-weight:600;font-size:18px}
 </style>
 <div id="poort" hidden><h2>Huisdoku</h2><canvas width="1260" height="354" aria-hidden="true"></canvas>
 <form id="inlog" novalidate><div id="keus"><button type="button" data-k="in">Inloggen</button><button type="button" data-k="account">Account maken</button></div>
@@ -157,14 +172,22 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <label class="r"><input type="checkbox" id="toon">Wachtwoord tonen</label>
 <button class="ga" id="pga">Inloggen</button><button type="button" class="stil" id="vergeten">Wachtwoord vergeten</button></form>
 <div class="blok" id="codevak" hidden><h2>Bewaar je herstelcode</h2><p>Hiermee kom je weer binnen als je je wachtwoord vergeet. We vragen geen e-mailadres, dus zonder deze code kunnen we je niet zomaar helpen. Maak een schermafbeelding of schrijf hem op.</p><div id="code"></div><button type="button" class="stil" id="kopie">Kopieer de code</button><button type="button" class="ga" id="bewaard">Ik heb hem bewaard</button></div>
-<details><summary>Wat bewaren we van je?</summary><p>Je spelersnaam, een onleesbare afdruk van je wachtwoord en herstelcode, je voortgang en wanneer je voor het laatst speelde. Bij je voortgang horen ook je prijzen, je beste tijd per opgeloste zaak, of je daarbij een hint nam of eerst de verkeerde aanwees, en de dagen waarop je een zaak oploste.</p><p>Andere ingelogde spelers zien op de ranglijst je spelersnaam, punten, opgeloste zaken, speeltijd en hoeveel prijzen je hebt. Dat kun je uitzetten op de beginpagina.</p><p>Geen e-mailadres, geen reclame en geen volgcookies. Er is één cookie, en die houdt je ingelogd.</p><p>Je kunt je account altijd zelf verwijderen. In reservekopieën verdwijnt het binnen 14 dagen dat er een nieuwe kopie wordt gemaakt. De hostingpartij houdt tijdelijk technische logbestanden bij.</p><p>De letters van deze site zijn Comic Relief en Inter, vrij te gebruiken onder de <a href="letters/LICENTIE.txt" style="color:inherit">Open Font License</a>.</p></details></div>
+<details><summary>Wat bewaren we van je?</summary><p>Je spelersnaam, een onleesbare afdruk van je wachtwoord en herstelcode, je voortgang en wanneer je voor het laatst speelde. Bij je voortgang horen ook je prijzen, je beste tijd per opgeloste zaak, of je daarbij een hint nam of eerst de verkeerde aanwees, en de dagen waarop je een zaak oploste.</p><p>Andere ingelogde spelers zien op de ranglijst je spelersnaam, punten, opgeloste zaken, speeltijd en hoeveel prijzen je hebt. Dat kun je uitzetten op de beginpagina.</p><p>Stuur je feedback, dan bewaren we je tekst met je spelersnaam, de zaak die je speelde en je schermgrootte en browser. Verwijder je je account, dan blijft de feedback staan maar zonder je naam.</p><p>Geen e-mailadres, geen reclame en geen volgcookies. Er is één cookie, en die houdt je ingelogd.</p><p>Je kunt je account altijd zelf verwijderen. In reservekopieën verdwijnt het binnen 14 dagen dat er een nieuwe kopie wordt gemaakt. De hostingpartij houdt tijdelijk technische logbestanden bij.</p><p>De letters van deze site zijn Comic Relief en Inter, vrij te gebruiken onder de <a href="letters/LICENTIE.txt" style="color:inherit">Open Font License</a>.</p></details></div>
+<div id="fb" hidden><form id="fbvorm" role="dialog" aria-modal="true" aria-labelledby="fbkop" novalidate>
+<div id="fbvraag"><h2 id="fbkop">Feedback geven</h2><p>Waar gaat het over?</p>
+<fieldset id="fbsoort" aria-label="Soort feedback"><button type="button" data-s="idee" aria-pressed="false"><b>Idee</b><span>Een nieuw soort zaak, thema of iets leuks</span></button><button type="button" data-s="bug" aria-pressed="false"><b>Bug</b><span>Iets werkt niet of ziet er raar uit</span></button><button type="button" data-s="anders" aria-pressed="false"><b>Iets anders</b></button></fieldset>
+<label for="fbtekst" class="vh" style="position:absolute;left:-9999px">Je bericht</label><textarea id="fbtekst" maxlength="1000" rows="5" placeholder="Wat wil je ons vertellen?"></textarea><small id="fbtel" aria-live="polite">0 / 1000</small>
+<p class="fout" role="alert" hidden></p>
+<div class="rij"><button class="ga" id="fbstuur">Versturen</button><button type="button" class="nee" id="fbnee">Annuleren</button></div></div>
+<div id="fbklaar" hidden><h2>Dank je!</h2><p id="fbdank" role="status">Dank je! We lezen alles.</p><button type="button" class="ga" id="fbtoe">Sluiten</button></div>
+</form></div>
 <aside id="dossier"><button id="dicht" type="button">Terug naar het huis</button>
 <section><h2 id="dt"></h2><p id="ds"></p></section>
 <section id="verh"><h2>Jouw verhaal tot nu toe</h2><p></p></section>
 <section><h2>Aanwijzingen</h2><ul id="alle"></ul></section>
 <section><h2>De familie</h2><svg id="boom" viewBox="0 0 360 268" role="img" aria-label="Stamboom: Riet en Henk zijn de ouders van Karin en Joost. Karin en Erik zijn de ouders van Sem en Lotte. Bello is de hond."></svg></section>
 <section><h2>De meubels</h2><div id="spul"></div></section>
-<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep over het huis om te draaien of te kantelen. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul></section></aside>
+<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep over het huis om te draaien of te kantelen. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul><button type="button" id="fbdos">Feedback geven</button></section></aside>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -788,6 +811,22 @@ const vertrek=()=>{$('#beheerlink').hidden=true;for(const k of['',':rev',':vies'
 $('#uit').onclick=async()=>{clearTimeout(dt);await stuur();if(vies)return stat('Je voortgang is nog niet bewaard. Maak eerst verbinding met internet en log dan uit.');try{await vraagApi('POST','uit',{});vertrek()}catch(e){stat('Uitloggen lukt alleen met internet.')}};
 $('#weg').onclick=()=>{$('#wegvak').hidden=false;fouts('#wegvak','');$('#wegww').focus()};$('#tochniet').onclick=()=>{$('#wegvak').hidden=true;$('#wegww').value=''};
 $('#wegvak').onsubmit=async e=>{e.preventDefault();try{await vraagApi('POST','weg',{wachtwoord:$('#wegww').value},20000);$('#wegvak').hidden=true;$('#wegww').value='';vertrek()}catch(x){fouts('#wegvak',x.fout)}};
+/* ---------- feedback ---------- */
+let fbSoort='',fbVan=null;
+const fbToestel=()=>{const u=navigator.userAgent,b=/Edg\//.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser',o=/iPhone|iPad/.test(u)?'iOS':/Android/.test(u)?'Android':'',st=matchMedia('(display-mode:standalone)').matches?', app':'';return`${innerWidth}x${innerHeight}, ${b}${o?' '+o:''}${st}`.slice(0,120)};
+const fbOpen=()=>{fbVan=document.activeElement;fbSoort='';$('#fbtekst').value='';$('#fbtel').textContent='0 / 1000';document.querySelectorAll('#fbsoort button').forEach(b=>b.setAttribute('aria-pressed','false'));fouts('#fbvorm','');$('#fbvraag').hidden=false;$('#fbklaar').hidden=true;$('#fbstuur').disabled=false;$('#fb').hidden=false;$('#fbsoort button').focus()};
+const fbDicht=()=>{$('#fb').hidden=true;if(fbVan&&fbVan.isConnected)fbVan.focus()};
+for(const k of['#fbknop','#fbdos'])$(k).onclick=fbOpen;
+$('#fbsoort').onclick=e=>{const b=e.target.closest('button');if(!b)return;fbSoort=b.dataset.s;fouts('#fbvorm','');document.querySelectorAll('#fbsoort button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#fbtekst').oninput=()=>$('#fbtel').textContent=$('#fbtekst').value.length+' / 1000';
+$('#fbnee').onclick=fbDicht;$('#fbtoe').onclick=fbDicht;$('#fb').onclick=e=>{if(e.target===$('#fb'))fbDicht()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fb').hidden){e.stopImmediatePropagation();fbDicht()}},true);
+$('#fbvorm').onsubmit=async e=>{e.preventDefault();const x=$('#fbtekst').value.trim();
+ if(!fbSoort)return fouts('#fbvorm','Kies eerst: idee, bug of iets anders.');
+ if(x.length<3)return fouts('#fbvorm','Schrijf iets meer, minstens 3 tekens.');
+ fouts('#fbvorm','');$('#fbstuur').disabled=true;
+ try{await vraagApi('POST','feedback',{soort:fbSoort,tekst:x,zaak:$('#home').hidden&&Z?Z.id:null,toestel:fbToestel()});$('#fbvraag').hidden=true;$('#fbklaar').hidden=false;$('#fbtoe').focus()}
+ catch(err){if(err.code===401){fbDicht();return poort('in','Log opnieuw in om verder te spelen.')}fouts('#fbvorm',err.fout||'Dat lukte niet. Probeer het zo nog eens.');$('#fbstuur').disabled=false}};
 const start=()=>{const w=ls('huisdoku:wie');appKaart();prijzen(1);if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>opslag);hot?.ready?hot.ready(start):start(hot?.data??{});
 window.huisdoku={pop,opslag:()=>opslag,ZAAK,maak,test,isDader,laad,voegSamen,pakket,get G(){return G},get S(){return S},P,cam};
