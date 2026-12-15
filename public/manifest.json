@@ -1,0 +1,50 @@
+{
+ "id": "./",
+ "name": "Famdoku",
+ "short_name": "Famdoku",
+ "description": "Een familiemysterie als puzzel. Wie deed het?",
+ "lang": "nl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f5b5c3",
+ "theme_color": "#f5b5c3",
+ "categories": [
+  "games",
+  "puzzle"
+ ],
+ "icons": [
+  {
+   "src": "icoon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icoon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icoon-512-rand.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "scherm-1.png",
+   "sizes": "786x1500",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Kies een zaak"
+  },
+  {
+   "src": "scherm-2.png",
+   "sizes": "786x1500",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Speel in het huis"
+  }
+ ]
+}
