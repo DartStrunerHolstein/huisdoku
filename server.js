@@ -83,7 +83,7 @@ const schoon = (t, max) => String(t ?? '').normalize('NFKC').replace(/\r\n?/g, '
 // ---------- pakketten: extra zaken uit een besloten map naast de app ----------
 // Elk pakket is <id>.json. Een fout pakket wordt overgeslagen en gemeld, de site blijft draaien.
 let pk = { t: 0, sleutel: null, lijst: [], per: new Map() };
-const TY = ['bij', 'kamer', 'op', 'naast'], VELD = ['id', 'lv', 'ty', 'x', 'n', 't', 'v', 's', 'b', 'e', 'hond', 'niet'], NAAM = /^[a-z]{2,30}$/;
+const TY = ['bij', 'kamer', 'op', 'naast'], VELD = ['id', 'lv', 'ty', 'x', 'n', 't', 'v', 's', 'b', 'e', 'hond', 'niet', 'sp'], NAAM = /^[a-z]{2,30}$/;
 const KLEUR = '#[0-9a-f]{3}(?:[0-9a-f]{3})?', GETAL = ' -?\\d+(?:\\.\\d+)?', PAD = ' [MLHVQCSZ0-9_.-]+';
 const PLAATDEEL = new RegExp(`^(c(${GETAL}){3} ${KLEUR}|r(${GETAL}){5} ${KLEUR}|p${PAD} ${KLEUR}|l${PAD} ${KLEUR}${GETAL})$`, 'i');
 const zin = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[<>]/.test(v);
@@ -102,6 +102,7 @@ const keur = (j, bestand, V, bezet) => {
     if (typeof z.id !== 'string' || !NAAM.test(z.id)) return `${w}: id alleen kleine letters a-z (2 tot 30)`;
     if (bezet.has(z.id) || ids.has(z.id)) return `${w}: id bestaat al`; ids.add(z.id);
     const raar = Object.keys(z).filter(k => !VELD.includes(k)); if (raar.length) return `${w}: onbekend veld ${raar.join(', ')}`;
+    if ('sp' in z && !/^[a-z]{2,20}$/.test(String(z.sp))) return `${w}: ongeldig spoor`;
     if (z.lv !== j.lv) return `${w}: lv moet ${j.lv} zijn, net als het pakket`;
     if (!TY.includes(z.ty)) return `${w}: ty moet bij, kamer, op of naast zijn`;
     if (z.ty === 'kamer' && !V.kamer.has(z.x)) return `${w}: kamer "${z.x}" bestaat niet`;

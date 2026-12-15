@@ -42,7 +42,7 @@ Nodig: Node 22.13 of nieuwer (online draait 24).
 
 ### Nieuwe zaak toevoegen
 
-1. Voeg een regel toe aan `ZAAK` met een unieke `id`. Verander of hergebruik bestaande `id`'s nooit: de voortgang van spelers hangt eraan.
+1. Voeg een regel toe aan `ZAAK` met een unieke `id`. Begin altijd met `{id:'...',lv:N,`: de server leest de zaken in die volgorde uit `index.html`. Verander of hergebruik bestaande `id`'s nooit: de voortgang van spelers hangt eraan.
 1. Voeg een tekening toe in `PLAAT` met dezelfde `id` (of met de waarde van `x`).
 2. Nieuw meubel? Dan ook in `HOOG`, `D` in `meubel()`, `ROOM` en `THUIS`.
 3. Op een paar plekken staat nog "van 10" en 10 zaken per niveau vast: zoek op `van 10` en `>9` (prijzen).
