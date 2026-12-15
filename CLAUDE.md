@@ -113,5 +113,5 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 2. De naam is nog niet definitief. Bij een nieuwe naam: zoek op `huisdoku` (ook het testadres `VOOR` in `server.js`, de cookie, de cache en de databasenaam in `db.js`). Laat bestaande spelers hun gegevens houden.
 3. Eigen domein koppelen zodra de naam vaststaat.
 4. Contactadres in "Wat bewaren we van je?".
-5. Pakketten: besloten repo `huisdoku-pakketten` aanmaken en op alwaysdata klonen als `~/huisdoku-pakketten`. Nog geen echte pakketten geschreven.
-6. Eerste pakket `huiselijk` (10 makkelijke zaken) staat in de besloten repo. Nog online zetten: `cd ~/huisdoku-pakketten && git pull`. Volgende pakketten: gemiddeld en pittig.
+5. Pakketten: volgende pakketten schrijven (gemiddeld en pittig). Het eerste, `huiselijk` (10 makkelijke zaken), staat online.
+   Online haalt `~/huisdoku-pakketten` op met een eigen leessleutel (`~/.ssh/pakketten`, deploy key "alwaysdata" op GitHub, `core.sshCommand` met `-F /dev/null` omdat de standaardsleutel bij `huisdoku` hoort). `git pull` werkt zonder wachtwoord.
