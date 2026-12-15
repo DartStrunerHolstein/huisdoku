@@ -11,6 +11,12 @@ return fout}"""
 AFGEKAPT = """()=>{const q=s=>document.querySelector(s),uit=[];for(const z of huisdoku.ZAAK)for(let k=0;k<3;k++){huisdoku.laad(z,k>0);q('#start')?.click();
 for(const c of q('#chips').children){c.click();const e=q('#clue');if(e.scrollHeight>e.clientHeight+1)uit.push(z.id+': '+e.innerText.slice(0,80))}}return uit}"""
 
+# Elk verhaal heeft een spoor in het huis, en elk huis is te tekenen: schuin, gedraaid en van boven
+SPOREN = """()=>{const f=huisdoku,uit=[],c=f.cam,o=[c.y,c.p,c.ty,c.tp];
+for(const z of f.ZAAK){if(['kamer','op','naast'].includes(z.ty)&&!z.sp)uit.push(z.id+': geen sp');if(z.sp&&!f.SPOOR[z.sp])uit.push(z.id+': spoor '+z.sp+' bestaat niet');
+ f.laad(z);for(const[y,p]of[[-.42,.92],[1.2,.92],[2.9,.6],[-2,1.5707]]){c.y=c.ty=y;c.p=c.tp=p;try{f.beeld(performance.now())}catch(e){uit.push(z.id+': tekenen mislukt: '+e.message)}}}
+[c.y,c.p,c.ty,c.tp]=o;return uit}"""
+
 fouten, s = [], Server().aan()
 try:
     with sync_playwright() as p:
@@ -18,6 +24,7 @@ try:
         pg = pagina(b, s.url, fouten)
         account(pg)
         fouten += pg.evaluate(UNIEK)
+        fouten += pg.evaluate(SPOREN)
         zaken = pg.evaluate("huisdoku.ZAAK.map(z=>[z.id,z.lv])")
         print(len(zaken), "zaken,", len(zaken) * 20, "huizen nagerekend")
         for zid, lv in zaken:
