@@ -7,7 +7,7 @@ Nederlandse puzzel: een sudoku met familieleden in een draaibaar poppenhuis. Eé
 - Antwoord altijd in het Nederlands, kort en zonder vaktaal.
 - **Pushen mag zonder te vragen, als de tests eerst slagen.** Alleen voor live zetten (naar `main`, want voor hem is `main` = wat online komt) vraag je: ja, nee of wachten. Bij wachten plannen we samen in wanneer het live gaat.
 - GitHub en alwaysdata regel je zelf, voor zover je erbij kunt.
-- Werk als hoofdagent: geef simpele klussen (tests draaien, kleine wijzigingen) aan hulpagenten.
+- Werk zuinig. Zet alleen een hulpagent in als dat goedkoper is dan het zelf doen (bijvoorbeeld tests draaien of een losse klus die veel lezen kost), met een licht model voor eenvoudig werk. Hoogstens één tegelijk, tenzij het echt sneller en niet duurder is. Zeg vooraf als iets veel gaat kosten. Weinig plaatjes, verzoeken bundelen.
 - Deze afspraken gelden alleen voor Huisdoku.
 - De site draait al op internet. Draai de tests voor elke push en zeg eerlijk wat je niet hebt getest (bijvoorbeeld een echte telefoon).
 - Op het alwaysdata-account staan ook andere sites van hem. Raak die nooit aan.
