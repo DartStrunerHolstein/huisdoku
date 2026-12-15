@@ -1,8 +1,8 @@
 'use strict';
-// Famdoku: levert de website en bewaart accounts en voortgang. Geen losse pakketten nodig.
+// Huisdoku: levert de website en bewaart accounts en voortgang. Geen losse pakketten nodig.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), zlib = require('node:zlib');
 const { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup } = require('./db');
-const PUB = path.join(__dirname, 'public'), VOOR = '/famdoku', LANG = 180 * 864e5, MAXSTAND = 200e3;
+const PUB = path.join(__dirname, 'public'), VOOR = '/huisdoku', LANG = 180 * 864e5, MAXSTAND = 200e3;
 const q = {
   zoek: db.prepare('SELECT * FROM speler WHERE sleutel=?'), maak: db.prepare('INSERT INTO speler(naam,sleutel,ww,herstel,gemaakt,gezien) VALUES(?,?,?,?,?,?)'),
   ses: db.prepare('SELECT s.hash,s.tot,p.id,p.naam,p.ww,p.gezien FROM sessie s JOIN speler p ON p.id=s.speler WHERE s.hash=? AND s.tot>?'), sesIn: db.prepare('INSERT INTO sessie VALUES(?,?,?)'),
@@ -19,12 +19,12 @@ const ipVan = r => r.headers['x-real-ip'] || String(r.headers['x-forwarded-for']
 class Fout extends Error { constructor(code, t) { super(t); this.code = code } }
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const lees = (r, max) => new Promise((ok, nee) => { let n = 0; const d = []; r.on('data', c => { n += c.length; if (n > max) { nee(new Fout(413, 'Dat is te groot.')); r.resume(); r.removeAllListeners('data') } else d.push(c) }); r.on('end', () => { try { const j = JSON.parse(Buffer.concat(d).toString('utf8')); if (!j || typeof j !== 'object' || Array.isArray(j)) throw 0; ok(j) } catch { nee(new Fout(400, 'Dat begreep de server niet.')) } }); r.on('error', nee) });
-const koek = (r, w, waarde, sec) => { const lokaal = /^(localhost|127\.)/.test(r.headers.host || ''); w.setHeader('Set-Cookie', `famdoku=${waarde}; Path=${r.voor || '/'}; Max-Age=${sec}; HttpOnly; SameSite=Lax${lokaal ? '' : '; Secure'}`) };
-const token = r => (/(?:^|;\s*)famdoku=([a-f0-9]{64})/.exec(r.headers.cookie || '') || [])[1];
+const koek = (r, w, waarde, sec) => { const lokaal = /^(localhost|127\.)/.test(r.headers.host || ''); w.setHeader('Set-Cookie', `huisdoku=${waarde}; Path=${r.voor || '/'}; Max-Age=${sec}; HttpOnly; SameSite=Lax${lokaal ? '' : '; Secure'}`) };
+const token = r => (/(?:^|;\s*)huisdoku=([a-f0-9]{64})/.exec(r.headers.cookie || '') || [])[1];
 const wie = r => { const t = token(r); const s = t && q.ses.get(sha(t), Date.now()); if (!s) throw new Fout(401, 'Je bent niet ingelogd.'); if (Date.now() - s.gezien > 36e5) q.gezien.run(Date.now(), s.id); return s };
 const logIn = (r, w, id) => { const t = crypto.randomBytes(32).toString('hex'); q.sesIn.run(sha(t), id, Date.now() + LANG); koek(r, w, t, LANG / 1e3) };
 const naamOk = n => { n = String(n ?? '').normalize('NFKC').trim().replace(/\s+/g, ' '); if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,18}[\p{L}\p{N}]$/u.test(n)) throw new Fout(400, 'Kies een spelersnaam van 3 tot 20 letters of cijfers.'); return n };
-const wwOk = (w, n) => { w = String(w ?? ''); if (w.length < 8) throw new Fout(400, 'Kies een wachtwoord van minstens 8 tekens.'); if (w.length > 200) throw new Fout(400, 'Dat wachtwoord is te lang.'); if (w.toLowerCase().includes(sleutelVan(n)) || /^(.)\1+$|^(12345678|123456789|1234567890|wachtwoord|password|welkom01|welkom123|qwertyui|famdoku1)/i.test(w)) throw new Fout(400, 'Dat wachtwoord is te makkelijk te raden.'); return w };
+const wwOk = (w, n) => { w = String(w ?? ''); if (w.length < 8) throw new Fout(400, 'Kies een wachtwoord van minstens 8 tekens.'); if (w.length > 200) throw new Fout(400, 'Dat wachtwoord is te lang.'); if (w.toLowerCase().includes(sleutelVan(n)) || /^(.)\1+$|^(12345678|123456789|1234567890|wachtwoord|password|welkom01|welkom123|qwertyui|huisdoku1)/i.test(w)) throw new Fout(400, 'Dat wachtwoord is te makkelijk te raden.'); return w };
 let nepHash; maakHash('nep').then(h => nepHash = h);
 // ---------- de API ----------
 const API = {
@@ -78,7 +78,7 @@ const server = http.createServer(async (r, w) => {
   w.setHeader('X-Content-Type-Options', 'nosniff'); w.setHeader('Referrer-Policy', 'same-origin'); w.setHeader('Strict-Transport-Security', 'max-age=15552000'); w.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   let p; try { p = decodeURIComponent(r.url.split('?')[0]) } catch { w.statusCode = 400; return w.end() }
   if (/^www\./.test(r.headers.host || '') && r.method === 'GET') { w.writeHead(301, { Location: 'https://' + r.headers.host.slice(4) + r.url }); return w.end() }
-  // het testadres .../famdoku/ en famdoku.nl werken allebei
+  // het testadres .../huisdoku/ en huisdoku.nl werken allebei
   if (p === VOOR) { w.writeHead(301, { Location: VOOR + '/' }); return w.end() }
   if (p.startsWith(VOOR + '/')) { r.voor = VOOR; p = p.slice(VOOR.length) }
   if (p.startsWith('/api/')) {
@@ -99,4 +99,4 @@ const server = http.createServer(async (r, w) => {
 });
 const zeker = () => { try { backup() } catch (e) { console.error('backup mislukt', e) } }; zeker(); setInterval(zeker, 36e5).unref();
 const stop = () => { server.close(() => { db.close(); process.exit(0) }); setTimeout(() => process.exit(0), 3e3).unref() }; process.on('SIGTERM', stop); process.on('SIGINT', stop);
-server.listen(Number(process.env.PORT) || 8100, process.env.IP || undefined, () => console.log('Famdoku draait'));
+server.listen(Number(process.env.PORT) || 8100, process.env.IP || undefined, () => console.log('Huisdoku draait'));

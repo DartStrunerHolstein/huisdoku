@@ -1,1 +1,1 @@
-{ "name": "famdoku", "version": "1.0.0", "private": true, "description": "Famdoku, een familiemysterie als puzzel", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=22.13" } }
+{ "name": "huisdoku", "version": "1.0.0", "private": true, "description": "Huisdoku, een familiemysterie als puzzel", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=22.13" } }

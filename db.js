@@ -6,8 +6,10 @@ const { DatabaseSync } = require('node:sqlite');
 process.umask(0o077); // alleen leesbaar voor dit account
 const MAP = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(path.join(MAP, 'backup'), { recursive: true, mode: 0o700 });
-const db = new DatabaseSync(path.join(MAP, 'famdoku.db'));
-db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;
+const db = new DatabaseSync(path.join(MAP, 'huisdoku.db'));
+// Geen WAL: de schijf van alwaysdata is een netwerkschijf en de terminal draait op een andere computer dan de site.
+// Met een gewoon journaal en volledige sync blijft het bestand ook dan heel.
+db.exec(`PRAGMA busy_timeout=8000; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS speler(id INTEGER PRIMARY KEY, naam TEXT NOT NULL, sleutel TEXT NOT NULL UNIQUE, ww TEXT NOT NULL, herstel TEXT NOT NULL, gemaakt INTEGER NOT NULL, gezien INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessie(hash TEXT PRIMARY KEY, speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, tot INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessie_speler ON sessie(speler);
@@ -21,8 +23,8 @@ const maakCode = () => Array.from({ length: 4 }, () => Array.from({ length: 4 },
 const schoonCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const sleutelVan = n => n.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 const backup = () => {
-  const d = path.join(MAP, 'backup'), dag = new Date().toISOString().slice(0, 10), f = path.join(d, `famdoku-${dag}.db`);
+  const d = path.join(MAP, 'backup'), dag = new Date().toISOString().slice(0, 10), f = path.join(d, `huisdoku-${dag}.db`);
   if (!fs.existsSync(f)) { db.prepare('VACUUM INTO ?').run(f); fs.chmodSync(f, 0o600) }
-  fs.readdirSync(d).filter(n => /^famdoku-\d{4}-\d\d-\d\d\.db$/.test(n)).sort().slice(0, -14).forEach(n => fs.unlinkSync(path.join(d, n)));
+  fs.readdirSync(d).filter(n => /^huisdoku-\d{4}-\d\d-\d\d\.db$/.test(n)).sort().slice(0, -14).forEach(n => fs.unlinkSync(path.join(d, n)));
 };
 module.exports = { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup };

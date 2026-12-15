@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<title>Famdoku</title>
+<title>Huisdoku</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Een familiemysterie als puzzel. Geef iedereen een plek in huis en ontdek wie het deed.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icoon-192.png"><link rel="apple-touch-icon" href="icoon-180.png">
-<meta name="apple-mobile-web-app-title" content="Famdoku">
+<meta name="apple-mobile-web-app-title" content="Huisdoku">
 <meta name="theme-color" content="#f5b5c3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3b0c21" media="(prefers-color-scheme:dark)">
 <style>header{padding-top:max(10px,env(safe-area-inset-top))!important}#kop h2{padding-top:max(22px,calc(env(safe-area-inset-top) + 8px))!important}#dicht{top:env(safe-area-inset-top)!important}#dossier{padding-top:max(16px,env(safe-area-inset-top))!important}</style>
 <style>
@@ -107,9 +107,9 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #geluid{display:flex;align-items:center;gap:8px;margin:26px auto 0}#geluid svg{margin:0}#geluid[aria-pressed=false]{opacity:.65}
 @media(min-width:860px){#lijst button{padding:14px}}
 </style>
-<div id="home"><div id="kop"><h2>Famdoku</h2><p>Er is iets gebeurd in huis. En iemand weet er meer van.</p><canvas id="gezin" role="img" aria-label="De familie in de woonkamer"></canvas></div>
+<div id="home"><div id="kop"><h2>Huisdoku</h2><p>Er is iets gebeurd in huis. En iemand weet er meer van.</p><canvas id="gezin" role="img" aria-label="De familie in de woonkamer"></canvas></div>
 <div id="kies"><div id="nivo" role="group" aria-label="Kies een niveau"></div><div id="lijst"></div><button type="button" id="verras">Verras me met een zaak</button>
-<section id="app" hidden><canvas width="216" height="216"></canvas><div><h2>Famdoku als app</h2><p></p><button type="button" id="zetop">Zet op beginscherm</button></div></section>
+<section id="app" hidden><canvas width="216" height="216"></canvas><div><h2>Huisdoku als app</h2><p></p><button type="button" id="zetop">Zet op beginscherm</button></div></section>
 <section id="prijzen"><h2></h2><div id="prijs"></div></section>
 <section id="app2"><h2>Je account</h2><p id="accstat"></p><div class="rij"><button type="button" id="uit">Uitloggen</button><button type="button" id="weg">Account verwijderen</button></div>
 <form id="wegvak" hidden novalidate><p>Je account en al je voortgang verdwijnen. Dit kan niet ongedaan worden gemaakt.</p><label>Je wachtwoord<input type="password" id="wegww" autocomplete="current-password"></label><p class="fout" role="alert" hidden></p><div class="rij"><button style="background:#c3122f;color:#fff">Definitief verwijderen</button><button type="button" id="tochniet">Toch niet</button></div></form></section>
@@ -129,7 +129,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #poort details{width:min(100%,420px);margin-top:14px;color:light-dark(#430b22,#ffe3ea);font-size:15px}#poort summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#poort details p{margin:0 0 8px}
 #app2{margin-top:30px}#app2 .rij{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#app2 p{margin:0;max-width:60ch}#wegvak{margin-top:12px;background:var(--card);border-radius:16px;padding:14px;max-width:420px}#wegvak label{display:block;font-weight:600;margin:10px 0}
 </style>
-<div id="poort" hidden><h2>Famdoku</h2><canvas width="1260" height="354" aria-hidden="true"></canvas>
+<div id="poort" hidden><h2>Huisdoku</h2><canvas width="1260" height="354" aria-hidden="true"></canvas>
 <form id="inlog" novalidate><div id="keus"><button type="button" data-k="in">Inloggen</button><button type="button" data-k="account">Account maken</button></div>
 <p class="fout" role="alert" hidden></p>
 <label>Spelersnaam<input type="text" id="pnaam" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"><small id="tipnaam">Gebruik liever niet je volledige naam.</small></label>
@@ -671,7 +671,7 @@ new MutationObserver(()=>{const open=$('#home').hidden,h=open?'#zaak-'+Z.id:'';i
 addEventListener('popstate',()=>{if(!/^#zaak-/.test(location.hash))vanuit=0;adres()});
 /* ---------- account en voortgang bewaren ---------- */
 let speler=null,rev=0,vies=false,bezig=false,dt=0,modus='in';
-const vraagApi=async(m,p,b,ms=9000)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);let r;try{r=await fetch('api/'+p,{method:m,signal:a.signal,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined})}catch(e){throw{net:1,fout:'Geen verbinding met Famdoku. Controleer je internet.'}}finally{clearTimeout(t)}
+const vraagApi=async(m,p,b,ms=9000)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);let r;try{r=await fetch('api/'+p,{method:m,signal:a.signal,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined})}catch(e){throw{net:1,fout:'Geen verbinding met Huisdoku. Controleer je internet.'}}finally{clearTimeout(t)}
  const j=await r.json().catch(()=>({fout:'De server geeft geen goed antwoord. Probeer het zo nog eens.'}));if(!r.ok)throw{code:r.status,...j};return j};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 // Van twee toestellen: alles wat opgelost of verdiend is blijft, en per zaak telt de laatste zet
@@ -685,19 +685,19 @@ const stuur=async()=>{dt=0;if(!speler||bezig||!vies)return;bezig=true;vies=false
 naBewaren=()=>{if(!speler)return;vies=true;ls(sleutel+':vies',1);clearTimeout(dt);dt=setTimeout(stuur,2500)};
 const haal=async()=>{try{const d=await vraagApi('GET','stand');if(d.data){voegSamen(d.data);try{localStorage[sleutel]=JSON.stringify(opslag)}catch(e){}}zetRev(d.rev);stat('Je voortgang is bewaard.');if(!$('#home').hidden)thuis();if(vies||!d.data)vies=true,stuur()}catch(e){if(e.code===401)return poort('in','Log opnieuw in om verder te spelen.');stat('Geen verbinding. Je speelt nu zonder internet.')}};
 addEventListener('online',()=>speler&&haal());document.addEventListener('visibilitychange',()=>{if(document.hidden&&vies){clearTimeout(dt);stuur()}});
-const binnen=naam=>{speler=naam;ls('famdoku:wie',naam);sleutel='famdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');adres();haal()};
+const binnen=naam=>{speler=naam;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');adres();haal()};
 const toonPoort=()=>{const c=$('#poort canvas'),g=c.getContext('2d');g.clearRect(0,0,1260,354);['riet','erik','lotte','bello','sem','karin','henk'].forEach((id,i)=>pop(g,120+i*170,330,FAM[id].dog?300:330,.5,id,{zwaai:i%3===1,t:1}))};
 const poort=(m='in',f='')=>{modus=m;speler=null;$('#poort').hidden=false;$('#codevak').hidden=true;$('#inlog').hidden=false;$('#keus').hidden=m==='herstel';document.querySelectorAll('#keus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m));const n=m!=='in';$('#tipnaam').hidden=m!=='account';$('#tipww').hidden=!n;$('#vakcode').hidden=m!=='herstel';$('#wwt').textContent=m==='herstel'?'Nieuw wachtwoord':'Wachtwoord';$('#pww').autocomplete=n?'new-password':'current-password';$('#pga').textContent={in:'Inloggen',account:'Account maken',herstel:'Nieuw wachtwoord instellen'}[m];$('#vergeten').textContent=m==='herstel'?'Terug naar inloggen':'Wachtwoord vergeten';$('#vergeten').hidden=m==='account';fouts('#inlog',f);toonPoort()};
 const fouts=(v,t)=>{const e=$(v+' .fout');e.textContent=t||'';e.hidden=!t};
 $('#keus').onclick=e=>{const b=e.target.closest('button');if(b)poort(b.dataset.k)};$('#vergeten').onclick=()=>poort(modus==='herstel'?'in':'herstel');$('#toon').onchange=e=>$('#pww').type=e.target.checked?'text':'password';
-let nieuweNaam='';$('#inlog').onsubmit=async e=>{e.preventDefault();const n=$('#pnaam').value.trim(),w=$('#pww').value;if(!n||!w)return fouts('#inlog','Vul je spelersnaam en wachtwoord in.');fouts('#inlog','');$('#pga').disabled=true;try{const a=await vraagApi('POST',modus,{naam:n,wachtwoord:w,code:$('#pcode').value},20000);$('#pww').value=$('#pcode').value='';if(a.herstel){nieuweNaam=a.naam;ls('famdoku:wie',a.naam);$('#code').textContent=a.herstel;$('#inlog').hidden=true;$('#codevak').hidden=false}else binnen(a.naam)}catch(x){fouts('#inlog',x.fout)}finally{$('#pga').disabled=false}};
+let nieuweNaam='';$('#inlog').onsubmit=async e=>{e.preventDefault();const n=$('#pnaam').value.trim(),w=$('#pww').value;if(!n||!w)return fouts('#inlog','Vul je spelersnaam en wachtwoord in.');fouts('#inlog','');$('#pga').disabled=true;try{const a=await vraagApi('POST',modus,{naam:n,wachtwoord:w,code:$('#pcode').value},20000);$('#pww').value=$('#pcode').value='';if(a.herstel){nieuweNaam=a.naam;ls('huisdoku:wie',a.naam);$('#code').textContent=a.herstel;$('#inlog').hidden=true;$('#codevak').hidden=false}else binnen(a.naam)}catch(x){fouts('#inlog',x.fout)}finally{$('#pga').disabled=false}};
 $('#kopie').onclick=()=>navigator.clipboard?.writeText($('#code').textContent).then(()=>$('#kopie').textContent='Gekopieerd',()=>{});$('#bewaard').onclick=()=>{$('#code').textContent='';binnen(nieuweNaam)};
-const vertrek=()=>{for(const k of['',':rev',':vies'])ls(sleutel+k,null);ls('famdoku:wie',null);speler=null;vies=false;clearTimeout(dt);opslag={st:{},op:{}};history.replaceState(null,'',location.pathname);thuis();poort('in')};
+const vertrek=()=>{for(const k of['',':rev',':vies'])ls(sleutel+k,null);ls('huisdoku:wie',null);speler=null;vies=false;clearTimeout(dt);opslag={st:{},op:{}};history.replaceState(null,'',location.pathname);thuis();poort('in')};
 $('#uit').onclick=async()=>{clearTimeout(dt);await stuur();if(vies)return stat('Je voortgang is nog niet bewaard. Maak eerst verbinding met internet en log dan uit.');try{await vraagApi('POST','uit',{});vertrek()}catch(e){stat('Uitloggen lukt alleen met internet.')}};
 $('#weg').onclick=()=>{$('#wegvak').hidden=false;fouts('#wegvak','');$('#wegww').focus()};$('#tochniet').onclick=()=>{$('#wegvak').hidden=true;$('#wegww').value=''};
 $('#wegvak').onsubmit=async e=>{e.preventDefault();try{await vraagApi('POST','weg',{wachtwoord:$('#wegww').value},20000);$('#wegvak').hidden=true;$('#wegww').value='';vertrek()}catch(x){fouts('#wegvak',x.fout)}};
-const start=()=>{const w=ls('famdoku:wie');appKaart();if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
+const start=()=>{const w=ls('huisdoku:wie');appKaart();if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>opslag);hot?.ready?hot.ready(start):start(hot?.data??{});
-window.famdoku={pop,opslag:()=>opslag,ZAAK,maak,test,isDader,laad,get G(){return G},get S(){return S},P,cam};
+window.huisdoku={pop,opslag:()=>opslag,ZAAK,maak,test,isDader,laad,get G(){return G},get S(){return S},P,cam};
 }
 </script></body></html>
