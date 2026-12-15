@@ -114,3 +114,4 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 3. Eigen domein koppelen zodra de naam vaststaat.
 4. Contactadres in "Wat bewaren we van je?".
 5. Pakketten: besloten repo `huisdoku-pakketten` aanmaken en op alwaysdata klonen als `~/huisdoku-pakketten`. Nog geen echte pakketten geschreven.
+6. Eerste betaalde pakket schrijven: 10 nieuwe makkelijke zaken in `huisdoku-pakketten/pakketten/`, met `sp` voor het verhaaldetail. Controleren met `PAKKET_DIR=... python3 tests/spel.py`.
