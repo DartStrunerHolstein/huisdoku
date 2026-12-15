@@ -5,10 +5,13 @@ const { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup } = requir
 const PUB = path.join(__dirname, 'public'), VOOR = '/huisdoku', LANG = 180 * 864e5, MAXSTAND = 200e3;
 const q = {
   zoek: db.prepare('SELECT * FROM speler WHERE sleutel=?'), maak: db.prepare('INSERT INTO speler(naam,sleutel,ww,herstel,gemaakt,gezien) VALUES(?,?,?,?,?,?)'),
-  ses: db.prepare('SELECT s.hash,s.tot,p.id,p.naam,p.ww,p.gezien FROM sessie s JOIN speler p ON p.id=s.speler WHERE s.hash=? AND s.tot>?'), sesIn: db.prepare('INSERT INTO sessie VALUES(?,?,?)'),
+  ses: db.prepare('SELECT s.hash,s.tot,p.id,p.naam,p.ww,p.gezien,p.zichtbaar,p.beheer FROM sessie s JOIN speler p ON p.id=s.speler WHERE s.hash=? AND s.tot>?'), sesIn: db.prepare('INSERT INTO sessie VALUES(?,?,?)'),
   sesUit: db.prepare('DELETE FROM sessie WHERE hash=?'), sesAlles: db.prepare('DELETE FROM sessie WHERE speler=?'), sesOud: db.prepare('DELETE FROM sessie WHERE tot<?'),
   gezien: db.prepare('UPDATE speler SET gezien=? WHERE id=?'), nieuwWw: db.prepare('UPDATE speler SET ww=?,herstel=? WHERE id=?'), weg: db.prepare('DELETE FROM speler WHERE id=?'),
-  stand: db.prepare('SELECT rev,data FROM stand WHERE speler=?'), standIn: db.prepare('INSERT INTO stand VALUES(?,1,?) ON CONFLICT DO NOTHING'), standBij: db.prepare('UPDATE stand SET rev=rev+1,data=? WHERE speler=? AND rev=?')
+  stand: db.prepare('SELECT rev,data FROM stand WHERE speler=?'), standIn: db.prepare('INSERT INTO stand VALUES(?,1,?) ON CONFLICT DO NOTHING'), standBij: db.prepare('UPDATE stand SET rev=rev+1,data=? WHERE speler=? AND rev=?'),
+  zicht: db.prepare('UPDATE speler SET zichtbaar=? WHERE id=?'), baas: db.prepare('SELECT id FROM speler WHERE beheer=1'),
+  // alleen de stukjes van de stand die de ranglijst nodig heeft, niet de hele bewaarde zetten
+  alles: db.prepare(`SELECT p.id,p.naam,p.gemaakt,p.gezien,p.zichtbaar,p.beheer,${['op', 'uit', 'prijs', 'dagen'].map(k => `CASE WHEN json_valid(s.data) THEN json_extract(s.data,'$.${k}') END ${k}`).join(',')} FROM speler p LEFT JOIN stand s ON s.speler=p.id`)
 };
 // ---------- rem op raden en misbruik ----------
 const teller = new Map();
@@ -26,17 +29,53 @@ const logIn = (r, w, id) => { const t = crypto.randomBytes(32).toString('hex'); 
 const naamOk = n => { n = String(n ?? '').normalize('NFKC').trim().replace(/\s+/g, ' '); if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,18}[\p{L}\p{N}]$/u.test(n)) throw new Fout(400, 'Kies een spelersnaam van 3 tot 20 letters of cijfers.'); return n };
 const wwOk = (w, n) => { w = String(w ?? ''); if (w.length < 8) throw new Fout(400, 'Kies een wachtwoord van minstens 8 tekens.'); if (w.length > 200) throw new Fout(400, 'Dat wachtwoord is te lang.'); if (w.toLowerCase().includes(sleutelVan(n)) || /^(.)\1+$|^(12345678|123456789|1234567890|wachtwoord|password|welkom01|welkom123|qwertyui|huisdoku1)/i.test(w)) throw new Fout(400, 'Dat wachtwoord is te makkelijk te raden.'); return w };
 let nepHash; maakHash('nep').then(h => nepHash = h);
+// ---------- ranglijst en beheer ----------
+// De zaken staan in het spel zelf (ZAAK in index.html). Die lezen we hier, zodat er maar één lijst is.
+const SPEL = path.join(PUB, 'index.html'), PUNT = { 5: 10, 6: 15, 7: 20 }; let zk = { m: -1, lijst: [], prijs: [] }, rang = null;
+const tekst = t => t.replace(/\\(.)/g, '$1');
+const zaken = () => {
+  let m; try { m = fs.statSync(SPEL).mtimeMs } catch { return zk } if (m === zk.m) return zk;
+  const t = fs.readFileSync(SPEL, 'utf8'), blok = (/const ZAAK=\[([\s\S]*?)\}\];/.exec(t) || [, t])[1], pb = (/const PRIJS=\[([\s\S]*?)\]\];/.exec(t) || [])[1] || '';
+  const lijst = [...blok.matchAll(/\{id:'([\w-]+)',lv:([5-7])\b([^\n]*)/g)].map(x => ({ id: x[1], lv: +x[2], titel: tekst((/,t:'((?:[^'\\]|\\.)*)'/.exec(x[3]) || [, x[1]])[1]) }));
+  const prijs = [...pb.matchAll(/\['(\w+)','[\w-]+','((?:[^'\\]|\\.)*)'/g)].map(x => ({ id: x[1], titel: tekst(x[2]) }));
+  if (lijst.length) zk = { m, lijst, prijs }; else console.error('Geen zaken gevonden in index.html'); rang = null; return zk;
+};
+// Alles in de stand komt van de speler zelf: alleen bekende zaken tellen, tijden en aantallen worden begrensd
+const obj = v => { if (typeof v === 'string') try { v = JSON.parse(v) } catch { return {} } return v && typeof v === 'object' && !Array.isArray(v) ? v : {} };
+const reken = () => {
+  const Z = zaken(); if (rang && Date.now() - rang.t < 6e4) return rang;
+  const zs = new Map(Z.lijst.map(z => [z.id, { n: 0, t: 0, tn: 0, z: 0, r: 0 }])), ps = new Map(Z.prijs.map(x => [x.id, 0])), rijen = [];
+  for (const p of q.alles.all()) {
+    const op = obj(p.op), uit = obj(p.uit), pr = obj(p.prijs), dg = obj(p.dagen);
+    const r = { id: p.id, naam: p.naam, gemaakt: p.gemaakt, gezien: p.gezien, zichtbaar: !!p.zichtbaar, beheer: !!p.beheer, zaken: 0, punten: 0, tijd: 0, zonderHint: 0, raak: 0, keer: 0, prijzen: 0, dagen: 0 };
+    for (const z of Z.lijst) {
+      const n = Object.hasOwn(op, z.id) ? Number(op[z.id]) : 0; if (!(n >= 1)) continue;
+      const u = Object.hasOwn(uit, z.id) ? obj(uit[z.id]) : {}, t = Number.isInteger(u.t) && u.t >= 1 && u.t <= 86400 ? u.t : 0, zh = u.z === 1 || u.z === true, ra = u.r === 1 || u.r === true, s = zs.get(z.id);
+      r.zaken++; r.keer += Math.min(Math.floor(n), 999); r.punten += PUNT[z.lv] + (zh ? 5 : 0) + (ra ? 5 : 0); r.tijd += t; r.zonderHint += zh; r.raak += ra;
+      s.n++; if (t) s.t += t, s.tn++; s.z += zh; s.r += ra;
+    }
+    const pk = Object.keys(pr).filter(k => pr[k] && k.length <= 40); r.prijzen = Math.min(pk.length, 50); for (const k of pk) if (ps.has(k)) ps.set(k, ps.get(k) + 1);
+    r.dagen = Math.min(Object.keys(dg).filter(k => /^\d{4}-\d\d-\d\d$/.test(k) && dg[k]).length, 3660);
+    rijen.push(r);
+  }
+  const lijst = rijen.filter(r => r.zichtbaar && r.zaken > 0).sort((a, b) => b.punten - a.punten || b.zaken - a.zaken || (a.tijd || Infinity) - (b.tijd || Infinity) || a.naam.localeCompare(b.naam, 'nl'));
+  return rang = { t: Date.now(), rijen, per: new Map(rijen.map(r => [r.id, r])), lijst, plek: new Map(lijst.map((r, i) => [r.id, i + 1])), zs, ps, Z };
+};
+const kaal = r => ({ naam: r.naam, zaken: r.zaken, punten: r.punten, tijd: r.tijd, zonderHint: r.zonderHint, prijzen: r.prijzen });
+const dagFmt = (() => { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }) } catch { return null } })();
+const dagVan = ms => dagFmt ? dagFmt.format(ms) : new Date(ms).toISOString().slice(0, 10);
+const procent = (a, n) => n ? Math.round(100 * a / n) : null;
 // ---------- de API ----------
 const API = {
   'GET gezond': () => ({ ok: true }),
-  'GET ik': r => ({ naam: wie(r).naam }),
+  'GET ik': r => { const s = wie(r); return s.beheer ? { naam: s.naam, beheer: true } : { naam: s.naam } },
   'POST account': async (r, w) => {
     const b = await lees(r, 4e3), naam = naamOk(b.naam), ww = wwOk(b.wachtwoord, naam);
     if (q.zoek.get(sleutelVan(naam))) throw new Fout(409, 'Die naam is al bezet. Kies een andere.');
     if (tel('nieuw' + ipVan(r), 40, 36e5)) throw new Fout(429, 'Er zijn net veel accounts gemaakt. Probeer het over een uur weer.');
     const code = maakCode(), [h, c] = await Promise.all([maakHash(ww), maakHash(schoonCode(code))]), nu = Date.now(); let id;
     try { id = q.maak.run(naam, sleutelVan(naam), h, c, nu, nu).lastInsertRowid } catch { throw new Fout(409, 'Die naam is al bezet. Kies een andere.') }
-    logIn(r, w, id); return { naam, herstel: code };
+    rang = null; logIn(r, w, id); return { naam, herstel: code };
   },
   'POST in': async (r, w) => {
     const b = await lees(r, 4e3), k = sleutelVan(String(b.naam ?? '')), ip = ipVan(r);
@@ -54,14 +93,40 @@ const API = {
     const ww = wwOk(b.wachtwoord, p.naam), code = maakCode(), [h, c] = await Promise.all([maakHash(ww), maakHash(schoonCode(code))]);
     q.nieuwWw.run(h, c, p.id); q.sesAlles.run(p.id); logIn(r, w, p.id); return { naam: p.naam, herstel: code };
   },
-  'POST weg': async (r, w) => { const s = wie(r), b = await lees(r, 4e3); if (tel('weg' + s.id, 8, 9e5)) throw new Fout(429, 'Te vaak geprobeerd. Wacht een kwartier.'); if (!await klopt(String(b.wachtwoord ?? '').slice(0, 200), s.ww)) throw new Fout(403, 'Dat wachtwoord klopt niet.'); q.weg.run(s.id); koek(r, w, '', 0); return { ok: true } },
+  'POST weg': async (r, w) => { const s = wie(r), b = await lees(r, 4e3); if (tel('weg' + s.id, 8, 9e5)) throw new Fout(429, 'Te vaak geprobeerd. Wacht een kwartier.'); if (!await klopt(String(b.wachtwoord ?? '').slice(0, 200), s.ww)) throw new Fout(403, 'Dat wachtwoord klopt niet.'); q.weg.run(s.id); rang = null; koek(r, w, '', 0); return { ok: true } },
   'GET stand': r => { const s = q.stand.get(wie(r).id); return s ? { rev: s.rev, data: JSON.parse(s.data) } : { rev: 0, data: null } },
   'PUT stand': async (r, w) => {
     const s = wie(r); if (tel('stand' + s.id, 120, 6e4)) throw new Fout(429, 'Even rustig aan.');
     const b = await lees(r, MAXSTAND), rev = Number(b.rev) | 0; if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data)) throw new Fout(400, 'Dat begreep de server niet.');
     const t = JSON.stringify(b.data), n = rev === 0 ? q.standIn.run(s.id, t) : q.standBij.run(t, s.id, rev);
-    if (n.changes) return { rev: rev + 1 };
+    if (n.changes) { rang = null; return { rev: rev + 1 } }
     const nu = q.stand.get(s.id); w.statusCode = 409; return nu ? { rev: nu.rev, data: JSON.parse(nu.data) } : { rev: 0, data: {} };
+  },
+  'GET ranglijst': r => {
+    const s = wie(r), R = reken(), m = R.per.get(s.id) || { naam: s.naam, zaken: 0, punten: 0, tijd: 0, zonderHint: 0, prijzen: 0 };
+    return { lijst: R.lijst.slice(0, 50).map(x => ({ ...kaal(x), ik: x.id === s.id })), ik: { plek: s.zichtbaar && R.plek.get(s.id) || null, ...kaal(m), zichtbaar: !!s.zichtbaar }, totaal: R.lijst.length };
+  },
+  'POST zichtbaar': async r => {
+    const s = wie(r), b = await lees(r, 1e3); if (tel('zicht' + s.id, 30, 6e4)) throw new Fout(429, 'Even rustig aan.');
+    if (typeof b.zichtbaar !== 'boolean') throw new Fout(400, 'Dat begreep de server niet.');
+    q.zicht.run(b.zichtbaar ? 1 : 0, s.id); rang = null; return { zichtbaar: b.zichtbaar };
+  },
+  // Overzicht voor de eigenaar. Nooit wachtwoorden, herstelcodes of sessies.
+  'GET beheer': r => {
+    const s = wie(r); if (!s.beheer) throw new Fout(403, 'Geen toegang.'); if (tel('beheer' + s.id, 60, 6e4)) throw new Fout(429, 'Even rustig aan.');
+    const R = reken(), baas = new Set(q.baas.all().map(x => x.id)), nu = Date.now(), vandaag = dagVan(nu), D = 864e5, l = R.rijen, sinds = (k, ms) => l.filter(x => nu - x[k] < ms).length;
+    const dagen = Array.from({ length: 30 }, (_, i) => new Date(Date.parse(vandaag) - (29 - i) * D).toISOString().slice(0, 10)), per = new Map(dagen.map(d => [d, 0]));
+    for (const x of l) { const d = dagVan(x.gemaakt); if (per.has(d)) per.set(d, per.get(d) + 1) }
+    return {
+      nu, totaal: {
+        accounts: l.length, nieuw: { dag: per.get(vandaag), week: sinds('gemaakt', 7 * D), maand: sinds('gemaakt', 30 * D) }, actief: { dag: sinds('gezien', D), week: sinds('gezien', 7 * D), maand: sinds('gezien', 30 * D) },
+        opgelost: l.reduce((a, x) => a + x.zaken, 0), speeltijd: l.reduce((a, x) => a + x.tijd, 0), spelers: l.filter(x => x.zaken > 0).length, ranglijst: R.lijst.length
+      },
+      perDag: dagen.map(dag => ({ dag, n: per.get(dag) })),
+      zaken: R.Z.lijst.map(z => { const t = R.zs.get(z.id); return { id: z.id, lv: z.lv, titel: z.titel, spelers: t.n, gemTijd: t.tn ? Math.round(t.t / t.tn) : null, zonderHint: procent(t.z, t.n), raak: procent(t.r, t.n) } }),
+      prijzen: R.Z.prijs.map(x => ({ id: x.id, titel: x.titel, spelers: R.ps.get(x.id) })),
+      spelers: [...l].sort((a, b) => b.gezien - a.gezien).slice(0, 5000).map(x => ({ naam: x.naam, gemaakt: x.gemaakt, gezien: x.gezien, zaken: x.zaken, punten: x.punten, tijd: x.tijd, prijzen: x.prijzen, dagen: x.dagen, zichtbaar: x.zichtbaar, beheer: baas.has(x.id) }))
+    };
   }
 };
 // ---------- bestanden ----------

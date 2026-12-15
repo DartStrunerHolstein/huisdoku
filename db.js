@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS speler(id INTEGER PRIMARY KEY, naam TEXT NOT NULL, sl
 CREATE TABLE IF NOT EXISTS sessie(hash TEXT PRIMARY KEY, speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, tot INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessie_speler ON sessie(speler);
 CREATE TABLE IF NOT EXISTS stand(speler INTEGER PRIMARY KEY REFERENCES speler(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);`);
+// Nieuwe kolommen voor oude bestanden: zichtbaar op de ranglijst, en beheerder (mag de beheerpagina zien)
+for (const [k, def] of [['zichtbaar', 'INTEGER NOT NULL DEFAULT 1'], ['beheer', 'INTEGER NOT NULL DEFAULT 0']])
+  if (!db.prepare('PRAGMA table_info(speler)').all().some(c => c.name === k)) try { db.exec(`ALTER TABLE speler ADD COLUMN ${k} ${def}`) } catch (e) { if (!/duplicate column/i.test(e.message)) throw e }
 const scrypt = promisify(crypto.scrypt);
 // Wachtwoorden staan er alleen als scrypt-afdruk in, elk met eigen zout
 const maakHash = async t => { const z = crypto.randomBytes(16), h = await scrypt(t.normalize('NFKC'), z, 32); return z.toString('hex') + ':' + h.toString('hex') };

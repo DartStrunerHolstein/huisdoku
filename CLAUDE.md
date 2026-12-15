@@ -21,11 +21,12 @@ Geen buildstap en geen npm-pakketten. Wat in de repo staat, staat online.
 | Bestand | Wat |
 |---|---|
 | `public/index.html` | Het hele spel: HTML, CSS en één script. Zoek op `/* ----------` voor de onderdelen |
-| `public/sw.js` | Offline werken. De pagina komt eerst van het net, de rest uit de cache |
+| `public/beheer.html` | Beheerpagina met cijfers (alleen voor beheerders, `noindex`). Eigen `<script>`, laadt `api/beheer` |
+| `public/sw.js` | Offline werken. De pagina komt eerst van het net, de rest uit de cache. Andere `.html` dan `index.html` laat hij met rust |
 | `public/letters/` | Comic Relief (koppen) en Inter (tekst), Open Font License |
 | `server.js` | Levert de site en de API (`/api/...`): accounts, inloggen, voortgang |
 | `db.js` | SQLite via `node:sqlite`, wachtwoorden met scrypt, dagelijkse reservekopie |
-| `beheer.js` | Terminalhulp: spelers bekijken, herstelcode geven, speler verwijderen |
+| `beheer.js` | Terminalhulp: `lijst`, `herstel NAAM`, `weg NAAM`, `beheerder NAAM`, `gewoon NAAM` |
 | `tests/` | Zie onder |
 
 Nodig: Node 22.13 of nieuwer (online draait 24).
@@ -56,12 +57,16 @@ Toon: huiselijk, droog, zonder geweld. Noem geen voornaam in het verhaal als die
 - **Zet SQLite niet terug op WAL.** De schijf van de hosting is een netwerkschijf en de terminal draait op een andere computer dan de site.
 - De inhoud van het `<script>` krijgt automatisch een hash in de beveiligingsregels (CSP). Gebruik daarom één `<script>`-blok zonder attributen en geen `onclick="..."` in de HTML.
 - Verander je wat er wordt bewaard, pas dan ook "Wat bewaren we van je?" op het inlogscherm aan.
+- **Ranglijst** (`GET /api/ranglijst`): de server rekent punten uit de stand (`op`, `uit`, `prijs`). Die komt van de speler zelf, dus alleen bekende zaken tellen en tijden en aantallen worden begrensd. De zaken leest de server uit `ZAAK` in `index.html`; daar staat geen tweede lijst van. Per opgeloste zaak 10/15/20 punten, plus 5 zonder hint en 5 als de eerste beschuldiging raak was. Wie niet op de lijst wil, zet `zichtbaar` uit (`POST /api/zichtbaar`). De lijst staat hooguit een minuut in het geheugen.
+- **Beheerder**: kolom `beheer` in `speler`, alleen te zetten met `node beheer.js beheerder NAAM`. Die ziet `beheer:true` in `api/ik` en mag `beheer.html` en `api/beheer` openen; anderen krijgen 403. Nooit wachtwoorden, herstelcodes of sessies in `api/beheer`.
+- Nieuwe kolommen komen er bij het starten vanzelf bij (`PRAGMA table_info`, dan `ALTER TABLE`). Na een verandering in `server.js` of `db.js` moet de site opnieuw starten (Restart in alwaysdata).
 
 ## Testen
 
 ```
 python3 tests/spel.py       # 600 huizen nagerekend, alle 30 zaken uitgespeeld, aanwijzingen passen
 python3 tests/accounts.py   # accounts, twee toestellen, offline, herstelcode, verwijderen
+python3 tests/beheer.py     # ranglijst, punten, zichtbaar, beheerdersrol, beheer.html
 python3 tests/druk.py 100   # 100 spelers tegelijk (zonder getal: 20)
 ```
 
