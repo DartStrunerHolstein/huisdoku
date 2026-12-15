@@ -67,6 +67,13 @@ select{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:
 .fbkop span,.fbonder span{overflow-wrap:anywhere}
 .fbonder{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:600}
 .soort{border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px;color:var(--on)}.soort.idee{background:#ffd02e}.soort.bug{background:#ff9a8a}.soort.anders{background:#b9e0ff}
+#pka{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#pka li{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#pka .wie{display:grid;gap:2px}#pka .wie b{font-weight:800;overflow-wrap:anywhere}#pka .wie span{font-size:14px;color:var(--soft);font-weight:600}#pka .nr{font-variant-numeric:tabular-nums;font-size:17px;font-weight:600}
+.knoppen{display:flex;flex-wrap:wrap;gap:8px}.knoppen a,.knoppen button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;background:var(--bg);font-size:15px}
+.knoppen a{background:#bfe8c9;color:#0b3a1c}.knoppen .ja{background:var(--hot);color:var(--on)}
+h3{font:800 16px/1.2 Inter,system-ui,sans-serif;margin:8px 0 0}#pkgeef input{width:min(100%,220px)}.uitleg{margin:0;color:var(--soft);font-weight:600;font-size:14px;max-width:70ch}
+td button{min-height:36px;background:var(--bg);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div><span><h1>Beheer</h1><p id="stand">Huisdoku in cijfers</p></span><button id="vers" type="button">Vernieuwen</button></div></header>
@@ -75,6 +82,11 @@ select{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:
 <div id="inhoud" hidden>
 <section><h2>Totalen</h2><div id="tegels"></div></section>
 <section id="feedback"><h2>Feedback</h2><div id="fbtel" class="fbtel"></div><div class="fbbalk"><select id="fbs" aria-label="Soort"><option value="">Alle soorten</option><option value="idee">Idee</option><option value="bug">Bug</option><option value="anders">Iets anders</option></select><select id="fbt" aria-label="Status"><option value="">Alle statussen</option><option value="nieuw">Nieuw</option><option value="gelezen">Gelezen</option><option value="opgepakt">Opgepakt</option><option value="afgewezen">Afgewezen</option></select><button type="button" id="fbkopie">Kopieer als tekst</button><span id="fbaantal" class="zoek"></span></div><ul id="fbl"></ul></section>
+<section id="pakketten"><h2>Pakketten</h2><p class="uitleg">Aanvragen met telefoonnummer. Stuur een bericht met hoe je kunt betalen en zet het pakket klaar als het betaald is. Klaarzetten of afwijzen wist het nummer; na 60 dagen gaat het vanzelf weg.</p>
+<h3>Open aanvragen</h3><ul id="pka"></ul>
+<h3>Pakket geven zonder aanvraag</h3><form id="pkgeef" class="fbbalk" novalidate><select id="pkp" aria-label="Pakket"></select><input id="pkn" placeholder="Spelersnaam" aria-label="Spelersnaam" autocomplete="off"><button type="submit">Geef pakket</button><span id="pkzeg" class="zoek" role="status"></span></form>
+<h3>Pakketten</h3><div class="rol"><table id="pkt"></table></div>
+<h3>Wie heeft welk pakket</h3><div class="rol"><table id="pkb"></table></div></section>
 <section><h2>Nieuwe accounts per dag</h2><div class="vak"><div id="staaf" role="img"></div><div id="assen"><span></span><span>vandaag</span></div></div></section>
 <section><h2>Zaken</h2><div class="rol"><table id="zaken"></table></div></section>
 <section><h2>Prijzen</h2><div class="rol"><table id="prijzen"></table></div></section>
@@ -102,7 +114,7 @@ const tabel=(el,kol,rijen,start)=>{
 };
 const LV={5:'Makkelijk',6:'Gemiddeld',7:'Pittig'};
 const zaakTabel=tabel($('#zaken'),[
- {k:'lv',t:'Niveau',f:v=>`<span class="lv" title="${LV[v]||v}">${LV[v]||v}</span>`},{k:'titel',t:'Zaak'},
+ {k:'lv',t:'Niveau',f:v=>`<span class="lv" title="${LV[v]||v}">${LV[v]||v}</span>`},{k:'titel',t:'Zaak',f:(v,x)=>esc(v)+(x.pakket?` <span class="lv" title="Uit een pakket">${esc(x.pakket)}</span>`:'')},
  {k:'spelers',t:'Opgelost',g:1,f:getal},{k:'gemTijd',t:'Gem. tijd',g:1,f:duur},{k:'zonderHint',t:'Zonder hint',g:1,f:pct},{k:'raak',t:'Meteen raak',g:1,f:pct}],()=>data.zaken,['lv',false]);
 const prijsTabel=tabel($('#prijzen'),[{k:'titel',t:'Prijs'},{k:'spelers',t:'Spelers',g:1,f:getal}],()=>data.prijzen,['spelers',true]);
 const zoekNaam=()=>$('#zoek').value.trim().toLowerCase();
@@ -137,8 +149,27 @@ const toon=()=>{
  $('#staaf').setAttribute('aria-label',`${som} nieuwe accounts in de laatste 30 dagen`);
  $('#assen span').textContent=datum(Date.parse(data.perDag[0].dag));
  $('#stand').textContent='Bijgewerkt '+new Date(data.nu).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
- zaakTabel();prijsTabel();spelers();feedback();
+ zaakTabel();prijsTabel();spelers();feedback();pakketten();
 };
+// ---------- pakketten ----------
+// 06 12345678 → 31612345678, +32 … → 32…, 0049 … → 49…
+const waNummer=t=>{const s=String(t).trim(),d=s.replace(/\D/g,'');return s.startsWith('+')?d:d.startsWith('00')?d.slice(2):d.startsWith('0')?'31'+d.slice(1):d};
+const pkVan=id=>(data.pakketten||[]).find(p=>p.id===id);
+const pkTitel=id=>pkVan(id)?.titel||id;
+const waLink=a=>{const p=pkVan(a.pakket);return`https://wa.me/${waNummer(a.telefoon)}?text=${encodeURIComponent(`Hoi ${a.naam}! Je vroeg bij Huisdoku om het pakket ‘${p?.titel||a.pakket}’. Dat kost €${p?.prijs??5}. Na betaling zet ik het voor je klaar.`)}`};
+const pkDoe=async(b,knop)=>{if(knop)knop.disabled=true;try{const a=await fetch('api/beheer/pakket',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await a.json().catch(()=>({}));if(!a.ok)throw d.fout||'Dat lukte niet.';await laad();return true}catch(e){alert(typeof e==='string'?e:'Dat lukte niet. Probeer het zo nog eens.');return false}finally{if(knop)knop.disabled=false}};
+const pkTabel=tabel($('#pkt'),[{k:'titel',t:'Pakket'},{k:'lv',t:'Niveau',f:v=>`<span class="lv">${LV[v]||v}</span>`},{k:'aantal',t:'Zaken',g:1,f:getal},{k:'prijs',t:'Prijs',g:1,f:v=>'€'+getal(v)},{k:'eigenaars',t:'Eigenaars',g:1,f:getal}],()=>data.pakketten||[],['lv',false]);
+const bezitTabel=tabel($('#pkb'),[{k:'naam',t:'Speler'},{k:'pakket',t:'Heeft pakket',f:v=>esc(pkTitel(v))},{k:'sinds',t:'Sinds',f:datum},{k:'id',t:'',f:(v,x)=>`<button type="button" data-naam="${esc(x.naam)}" data-pakket="${esc(x.pakket)}">Intrekken</button>`}],()=>(data.bezit||[]).map(x=>({...x,id:''})),['sinds',true]);
+const pakketten=()=>{
+ const l=data.aanvragen||[];
+ $('#pka').innerHTML=l.length?l.map(a=>`<li><div class="wie"><b>${esc(a.naam)}</b><span>${esc(pkTitel(a.pakket))} · ${fbDatum(a.tijd)}</span><span class="nr">${esc(a.telefoon)}</span></div><div class="knoppen"><a href="${esc(waLink(a))}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="ja" data-geef="${a.id}">Klaarzetten</button><button type="button" data-weg="${a.id}">Afwijzen/verwijderen</button></div></li>`).join(''):'<li class="leeg">Geen open aanvragen.</li>';
+ const k=$('#pkp').value;$('#pkp').innerHTML=(data.pakketten||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.titel)} (${LV[p.lv]||p.lv})</option>`).join('')||'<option value="">Geen pakketten gevonden</option>';if(k)$('#pkp').value=k;
+ pkTabel();bezitTabel();
+};
+$('#pka').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.geef)pkDoe({actie:'geef',aanvraag:+b.dataset.geef},b);else if(b.dataset.weg)pkDoe({actie:'weg',aanvraag:+b.dataset.weg},b)});
+$('#pkb').addEventListener('click',e=>{const b=e.target.closest('button[data-pakket]');if(b)pkDoe({actie:'intrekken',naam:b.dataset.naam,pakket:b.dataset.pakket},b)});
+$('#pkgeef').addEventListener('submit',async e=>{e.preventDefault();const n=$('#pkn').value.trim(),p=$('#pkp').value;if(!n||!p){$('#pkzeg').textContent='Kies een pakket en vul een spelersnaam in.';return}
+ if(await pkDoe({actie:'geef',naam:n,pakket:p},e.submitter)){$('#pkn').value='';$('#pkzeg').textContent=`${pkTitel(p)} staat klaar voor ${n}.`}});
 const melding=t=>{$('#melding').innerHTML=t;$('#melding').hidden=false;$('#inhoud').hidden=true};
 const laad=async()=>{
  $('#vers').disabled=true;

@@ -15,7 +15,10 @@ CREATE TABLE IF NOT EXISTS sessie(hash TEXT PRIMARY KEY, speler INTEGER NOT NULL
 CREATE INDEX IF NOT EXISTS sessie_speler ON sessie(speler);
 CREATE TABLE IF NOT EXISTS stand(speler INTEGER PRIMARY KEY REFERENCES speler(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, speler INTEGER REFERENCES speler(id) ON DELETE SET NULL, soort TEXT NOT NULL CHECK(soort IN ('idee','bug','anders')), tekst TEXT NOT NULL CHECK(length(tekst)<=1000), zaak TEXT, toestel TEXT CHECK(length(toestel)<=120), tijd INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'nieuw' CHECK(status IN ('nieuw','gelezen','opgepakt','afgewezen')));
-CREATE INDEX IF NOT EXISTS feedback_tijd ON feedback(tijd);`);
+CREATE INDEX IF NOT EXISTS feedback_tijd ON feedback(tijd);
+CREATE TABLE IF NOT EXISTS bezit(speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, pakket TEXT NOT NULL, sinds INTEGER NOT NULL, gezien INTEGER NOT NULL DEFAULT 0, UNIQUE(speler,pakket));
+CREATE TABLE IF NOT EXISTS aanvraag(id INTEGER PRIMARY KEY, speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, pakket TEXT NOT NULL, telefoon TEXT NOT NULL CHECK(length(telefoon)<=20), tijd INTEGER NOT NULL, UNIQUE(speler,pakket));
+CREATE INDEX IF NOT EXISTS aanvraag_tijd ON aanvraag(tijd);`);
 // Nieuwe kolommen voor oude bestanden: zichtbaar op de ranglijst, en beheerder (mag de beheerpagina zien)
 for (const [k, def] of [['zichtbaar', 'INTEGER NOT NULL DEFAULT 1'], ['beheer', 'INTEGER NOT NULL DEFAULT 0']])
   if (!db.prepare('PRAGMA table_info(speler)').all().some(c => c.name === k)) try { db.exec(`ALTER TABLE speler ADD COLUMN ${k} ${def}`) } catch (e) { if (!/duplicate column/i.test(e.message)) throw e }
@@ -27,9 +30,15 @@ const LET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const maakCode = () => Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => LET[crypto.randomInt(LET.length)]).join('')).join('-');
 const schoonCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const sleutelVan = n => n.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+// Pakketten: de inhoud staat in een aparte, besloten map naast de app (nooit in deze openbare repo)
+const PAKKET_DIR = process.env.PAKKET_DIR || path.join(__dirname, '..', 'huisdoku-pakketten', 'pakketten');
+// Pakket klaarzetten: de aanvraag, en daarmee het telefoonnummer, gaat meteen weg
+const geef = (speler, pakket) => { db.prepare('INSERT INTO bezit(speler,pakket,sinds,gezien) VALUES(?,?,?,0) ON CONFLICT DO NOTHING').run(speler, pakket, Date.now()); db.prepare('DELETE FROM aanvraag WHERE speler=? AND pakket=?').run(speler, pakket) };
+// Telefoonnummers blijven hooguit 60 dagen staan
+const ruimOp = () => db.prepare('DELETE FROM aanvraag WHERE tijd<?').run(Date.now() - 60 * 864e5).changes;
 const backup = () => {
   const d = path.join(MAP, 'backup'), dag = new Date().toISOString().slice(0, 10), f = path.join(d, `huisdoku-${dag}.db`);
   if (!fs.existsSync(f)) { db.prepare('VACUUM INTO ?').run(f); fs.chmodSync(f, 0o600) }
   fs.readdirSync(d).filter(n => /^huisdoku-\d{4}-\d\d-\d\d\.db$/.test(n)).sort().slice(0, -14).forEach(n => fs.unlinkSync(path.join(d, n)));
 };
-module.exports = { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup };
+module.exports = { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup, PAKKET_DIR, geef, ruimOp };
