@@ -89,7 +89,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #home{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}
 #kop{background:light-dark(#efa3b5,#6d2745);position:relative}
 #kop h2{font-size:clamp(50px,15vw,84px);line-height:.95;margin:0;text-align:center;padding:22px 16px 0;color:light-dark(#430b22,#ffe3ea)}
-#kop p{margin:6px auto 0;text-align:center;font-weight:600;padding:0 24px;color:light-dark(#430b22,#ffe3ea)}
+#kop #groet{font:800 22px/1.2 'Comic Relief',Inter,sans-serif;margin:8px auto 2px;min-height:26px;overflow-wrap:anywhere}#kop p{margin:6px auto 0;text-align:center;font-weight:600;padding:0 24px;color:light-dark(#430b22,#ffe3ea)}
 #gezin{display:block;width:100%;height:clamp(190px,50vw,300px)}
 #kies{max-width:1080px;margin:0 auto;padding:16px 16px 0}
 #nivo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -107,7 +107,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #geluid{display:flex;align-items:center;gap:8px;margin:26px auto 0}#geluid svg{margin:0}#geluid[aria-pressed=false]{opacity:.65}
 @media(min-width:860px){#lijst button{padding:14px}}
 </style>
-<div id="home"><div id="kop"><h2>Huisdoku</h2><p>Er is iets gebeurd in huis. En iemand weet er meer van.</p><canvas id="gezin" role="img" aria-label="De familie in de woonkamer"></canvas></div>
+<div id="home"><div id="kop"><h2>Huisdoku</h2><p id="groet"></p><p>Er is iets gebeurd in huis. En iemand weet er meer van.</p><canvas id="gezin" role="img" aria-label="De familie in de woonkamer"></canvas></div>
 <div id="kies"><div id="nivo" role="group" aria-label="Kies een niveau"></div><div id="lijst"></div><button type="button" id="verras">Verras me met een zaak</button>
 <section id="app" hidden><canvas width="216" height="216"></canvas><div><h2>Huisdoku als app</h2><p></p><button type="button" id="zetop">Zet op beginscherm</button></div></section>
 <section id="prijzen"><h2></h2><div id="prijs"></div></section>
@@ -635,7 +635,8 @@ const kastje=()=>{const a=opslag.prijs||{};$('#prijzen h2').textContent=`Prijzen
 setInterval(()=>{if(S&&!S.klaar&&S.start&&$('#home').hidden&&!document.hidden)S.tijd=(S.tijd||0)+1},1000);
 /* ---------- startpagina ---------- */
 const prop=(c,id)=>{const g=c.getContext('2d'),w=c.width;if(!PLAAT[id])id=zaakVan(id).x;g.clearRect(0,0,w,w);if(PLAAT[id])plaat(g,id,w*.06,w*.06,w*.88);else pop(g,w/2,w*(id==='taart'?.72:.84),w*(id==='taart'?1.3:1.25),.92,id)};
-const thuis=()=>{if(G&&S)stil();const lv=opslag.lv||5,l=ZAAK.filter(z=>z.lv===lv);$('#home').hidden=false;$('#dossier').classList.remove('open');
+const groet=()=>{const u=new Date().getHours(),g=u<6?'Goedenacht':u<12?'Goedemorgen':u<18?'Goedemiddag':'Goedenavond';$('#groet').textContent=g+(speler?', '+speler:'')+'!'};
+const thuis=()=>{groet();if(G&&S)stil();const lv=opslag.lv||5,l=ZAAK.filter(z=>z.lv===lv);$('#home').hidden=false;$('#dossier').classList.remove('open');
  $('#nivo').innerHTML=[5,6,7].map(n=>`<button type="button" data-lv="${n}" aria-pressed="${n===lv}"><b>${LVN[n][0]}</b>${LVN[n][1]}<small>${ZAAK.filter(z=>z.lv===n&&opslag.op[z.id]).length} van 10 opgelost</small></button>`).join('');
  $('#lijst').innerHTML=l.map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span><b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('');
  document.querySelectorAll('#lijst button').forEach(b=>prop(b.firstChild,b.dataset.z));kastje();geluidknop();gezin()};
@@ -688,7 +689,7 @@ const stuur=async()=>{dt=0;if(!speler||bezig||!vies)return;bezig=true;vies=false
 naBewaren=()=>{if(!speler)return;vies=true;ls(sleutel+':vies',1);clearTimeout(dt);dt=setTimeout(stuur,2500)};
 const haal=async()=>{try{const d=await vraagApi('GET','stand');if(d.data){voegSamen(d.data);try{localStorage[sleutel]=JSON.stringify(opslag)}catch(e){}}zetRev(d.rev);stat('Je voortgang is bewaard.');if(!$('#home').hidden)thuis();if(vies||!d.data)vies=true,stuur()}catch(e){if(e.code===401)return poort('in','Log opnieuw in om verder te spelen.');stat('Geen verbinding. Je speelt nu zonder internet.')}};
 addEventListener('online',()=>speler&&haal());document.addEventListener('visibilitychange',()=>{if(document.hidden&&vies){clearTimeout(dt);stuur()}});
-const binnen=naam=>{speler=naam;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');adres();haal()};
+const binnen=naam=>{speler=naam;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');groet();adres();haal()};
 const toonPoort=()=>{const c=$('#poort canvas'),g=c.getContext('2d');g.clearRect(0,0,1260,354);['riet','erik','lotte','bello','sem','karin','henk'].forEach((id,i)=>pop(g,120+i*170,330,FAM[id].dog?300:330,.5,id,{zwaai:i%3===1,t:1}))};
 const poort=(m='in',f='')=>{modus=m;speler=null;$('#poort').hidden=false;$('#codevak').hidden=true;$('#inlog').hidden=false;$('#keus').hidden=m==='herstel';document.querySelectorAll('#keus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m));const n=m!=='in';$('#tipnaam').hidden=m!=='account';$('#tipww').hidden=!n;$('#vakcode').hidden=m!=='herstel';$('#wwt').textContent=m==='herstel'?'Nieuw wachtwoord':'Wachtwoord';$('#pww').autocomplete=n?'new-password':'current-password';$('#pga').textContent={in:'Inloggen',account:'Account maken',herstel:'Nieuw wachtwoord instellen'}[m];$('#vergeten').textContent=m==='herstel'?'Terug naar inloggen':'Wachtwoord vergeten';$('#vergeten').hidden=m==='account';fouts('#inlog',f);toonPoort()};
 const fouts=(v,t)=>{const e=$(v+' .fout');e.textContent=t||'';e.hidden=!t};
