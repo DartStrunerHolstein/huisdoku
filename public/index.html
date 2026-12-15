@@ -49,7 +49,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 </style>
 <main id="stage"><canvas id="cv" tabindex="0" aria-label="Poppenhuis. Pijltjes verplaatsen de cursor, enter zet de gekozen persoon neer."></canvas>
 <div id="msg" role="status"></div><div id="bels" aria-live="polite"><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div></div>
-<div id="cam"><button type="button" id="rl" aria-label="Huis linksom draaien"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button><button type="button" id="rr" aria-label="Huis rechtsom draaien"><svg class="i" viewBox="0 0 24 24"><path d="M20 4v6h-6M19.4 10A8 8 0 1 0 20 14"/></svg></button><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
+<div id="cam"><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
 <style>
 #desk{padding:4px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
@@ -203,7 +203,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <section><h2>Aanwijzingen</h2><ul id="alle"></ul></section>
 <section><h2>De familie</h2><svg id="boom" viewBox="0 0 360 268" role="img" aria-label="Stamboom: Riet en Henk zijn de ouders van Karin en Joost. Karin en Erik zijn de ouders van Sem en Lotte. Bello is de hond."></svg></section>
 <section><h2>De meubels</h2><div id="spul"></div></section>
-<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep over het huis om te draaien of te kantelen. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul><button type="button" id="fbdos">Feedback geven</button></section></aside>
+<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep omhoog of omlaag over het huis om het te kantelen. Met de knop rechtsonder kijk je van boven. Noord is altijd boven. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul><button type="button" id="fbdos">Feedback geven</button></section></aside>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -435,7 +435,7 @@ const regel=()=>Z.ty==='bij'?`was alleen in de kamer met ${Z.n}`:Z.ty==='kamer'?
 let mt;const zeg=(t,ms=4200)=>{$('#msg').textContent=t;$('#msg').classList.remove('uit');clearTimeout(mt);teken();mt=setTimeout(()=>{$('#msg').classList.add('uit');teken()},ms)};
 const ZAADJE=id=>[...id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7);
 const laad=(z,nieuwHuis)=>{if(G&&S)stil();const o=!nieuwHuis&&opslag.st[z.id];Z={...z,seed:nieuwHuis?Math.random()*1e9|0:o?o.seed:ZAADJE(z.id)};G=maak(Z.seed,Z);S=o?o.S:{p:Array(G.n).fill(-1),nt:G.ids.map(()=>({})),h:[],klaar:0,t:nieuwHuis?Date.now():0};
- sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=-.42;cam.p=cam.tp=.92;$('#plan').setAttribute('aria-pressed','false');
+ sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=0;cam.p=cam.tp=.92;$('#plan').setAttribute('aria-pressed','false');
  $('#titel').textContent=$('#dt').textContent=Z.t;$('#doel').textContent=`Gezocht: wie als enige ${regel().replace('was alleen in','in')}${Z.ty==='bij'?' was':''}`;
  $('#ds').textContent=`${Z.s} De dader is de enige die ${regel().replace(/^was alleen in (.*)$/,'alleen in $1 was').replace(/^was (in .*)$/,'$1 was').replace(/^(zat|lag|stond) (.*)$/,'$2 $1')}.`;
  $('#doel').textContent='Gezocht: '+$('#ds').textContent.slice(Z.s.length+1).replace('De dader is de enige die ','wie als enige ').replace('wie als enige alleen in','wie alleen in').replace(/\.$/,'');
@@ -510,13 +510,13 @@ const ui=()=>{const ch=$('#chips'),intro=!S.klaar&&!S.start&&!S.p.some(c=>c>=0)&
  $('#alle').innerHTML=G.ids.map((_,i)=>`<li${fout.some(k=>k.p===i)?' class="fout"':''}>${clueHTML(i)}</li>`).join('');
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));teken()};
 /* ---------- tekenen ---------- */
-const cv=$('#cv'),X=cv.getContext('2d'),cam={y:-.42,p:.92,ty:-.42,tp:.92};let W=0,H=0,sc=40,ox=0,oy=0,anim={},schud=null,drag=null,raf=0,zwaai={};
+const cv=$('#cv'),X=cv.getContext('2d'),cam={y:0,p:.92,ty:0,tp:.92};let W=0,H=0,sc=40,ox=0,oy=0,anim={},schud=null,drag=null,raf=0,zwaai={};
 const zacht=(h,m=.2,w=.14)=>{const v=parseInt(h.slice(1),16),c=[v>>16,v>>8&255,v&255],g=c[0]*.3+c[1]*.59+c[2]*.11;return'#'+c.map(x=>Math.round((x+(g-x)*m)*(1-w)+255*w).toString(16).padStart(2,'0')).join('')};
 const mengsel=(h,k)=>{const v=parseInt(h.slice(1),16),f=i=>{const c=v>>i&255;return Math.round(k<0?c*(1+k):c+(255-c)*k)};return`rgb(${f(16)},${f(8)},${f(0)})`};
 const VLOER={};for(const[k,v]of Object.entries(ROOM))VLOER[k]={a:zacht(v.a,.22,.2),b:zacht(v.b,.22,.2),w:zacht(v.w,.3,.22),bord:mengsel(zacht(v.w,.2,0),-.42)};
 const P=(x,y,z=0)=>{const m=G.n/2,a=x-m,b=y-m,c=Math.cos(cam.y),s=Math.sin(cam.y);return[ox+(a*c-b*s)*sc,oy+(a*s+b*c)*sc*Math.sin(cam.p)-z*sc*Math.cos(cam.p)]};
 const PV=()=>Math.min(cam.p,1.02),BL=()=>Math.max(0,(cam.p-1.02)/(Math.PI/2-1.02));
-const zak=(c,h)=>BL()*Math.cos(PV())*sc*.36*(G.meub[c]?HOOG[G.meub[c].k]||h:h);
+const zak=(c,h)=>BL()*Math.cos(PV())*sc*.36*(G.meub[c]?(HOOG[G.meub[c].k]||h)*MK:h);
 const voetpunt=(c,z,h)=>{const q=P(C(G,c)+.5,R(G,c)+.5);return[q[0],q[1]-z*Math.cos(PV())*sc+zak(c,h)-(G.meub[c]?.k==='bed'?.13*sc*Math.sin(PV()):0)]};
 const V=(x,y)=>x*Math.sin(cam.y)+y*Math.cos(cam.y);
 const vlak=(g,ps,f)=>{g.beginPath();ps.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=f;g.lineWidth=.6;g.stroke()};
@@ -603,8 +603,9 @@ const vloerHulp=(c,lang)=>{const x=C(G,c),y=R(G,c),pt=(u,v,z=0)=>lang?P(x+v,y+u,
   blok(u,v,s,r,k){const h=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[u+(a*Math.cos(r)-b*Math.sin(r))*s,v+(a*Math.sin(r)+b*Math.cos(r))*s]);vorm(h.map(p=>pt(...p)),mengsel(k,-.35),.012);vorm(h.map(p=>pt(...p,.08)),k,.012)}}};
 // Getekende meubels bewaren zolang de camera stilstaat; scheelt veel tekenwerk
 let voorraad=new Map(),vk='';
+const MK=.84;// meubels iets kleiner dan een tegel
 const zetMeubel=(soort,laag,x,y,dr,p)=>{const D=devicePixelRatio||1,key=[dr.toFixed(3),cam.p.toFixed(3),sc.toFixed(2),D].join();if(key!==vk){vk=key;voorraad.clear()}const sp=spoor('meubel',soort),id=soort+laag+(sp?Z.sp:'');let c=voorraad.get(id);const b=1.5*sc;
- if(!c){c=document.createElement('canvas');c.width=c.height=Math.ceil(2*b*D);const g=c.getContext('2d');g.scale(D,D);g.translate(b,b);meubel(g,soort,laag,sc,dr,p,sp);voorraad.set(id,c)}X.drawImage(c,x-b,y-b,c.width/D,c.height/D)};
+ if(!c){c=document.createElement('canvas');c.width=c.height=Math.ceil(2*b*D);const g=c.getContext('2d');g.scale(D,D);g.translate(b,b);meubel(g,soort,laag,sc*MK,dr,p,sp);voorraad.set(id,c)}X.drawImage(c,x-b,y-b,c.width/D,c.height/D)};
 const icoon=(cv,soort)=>{const g=cv.getContext('2d'),w=cv.width;g.clearRect(0,0,w,w);const S=w*(soort==='kleed'?.92:.8);g.save();g.translate(w/2,w*.5+(HOOG[soort]*.62/2+.02)*S*.9);meubel(g,soort,1,S,-.3,.9);g.restore()};
 // Figuur of voorwerp; g is elk canvas, (x,y) het voetpunt
 const arm=(g,x,y,s,q,h,d,op,k,t)=>{const ax=x+d*.14*s,ay=y-.43*h*q,hx=x+d*(op?.31:.22)*s+(op?Math.sin(t/70)*.04*s:0),hy=y-(op?.74:.2)*h*q-(op?.05*s:0);g.strokeStyle=mengsel(k,-.08);g.lineWidth=.075*s;g.lineCap='round';g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(x+d*.27*s,ay+.03*s,hx,hy);g.stroke();bol(g,hx,hy,.05*s,'#f7cfae')};
@@ -667,7 +668,7 @@ const beeld=now=>{raf=0;if(!W||!G)return;let nog=0;const rust=matchMedia('(prefe
   for(let j=1;j<n;j++){if(G.kam[i*n+j]!==G.kam[i*n+j-1])mu(j,i,j,i+1,.13,'#fffaf6',.035);if(G.kam[j*n+i]!==G.kam[(j-1)*n+i])mu(i,j,i+1,j,.13,'#fffaf6',.035)}}
  raak=[];const na=[];
  for(let c=0;c<n*n;c++){const x=C(G,c),y=R(G,c),m=G.meub[c],i=drag?S.p.findIndex((d,j)=>d===c&&j!==drag.i):S.p.indexOf(c);const nts=i<0&&G.vrij.includes(c)?notities(c):[];if(nts.length)na.push({v:V(x+.5,y+.5),x,y,m,nts});if(!m&&i<0)continue;
-  it.push({v:V(x+.5,y+.5),f:()=>{const z=m&&ZIT[m.k]?ZIT[m.k][2]:0,id=i>=0?G.ids[i]:'',mp=FAM[id]&&!FAM[id].dog,cpv=Math.cos(PV()),fh=FAM[id]?.h||.5,mq=P(x+.5,y+.5),kk=m&&m.k==='kleed',my=mq[1]+(m&&!kk?BL()*cpv*sc*.36*HOOG[m.k]:0),mz=l=>zetMeubel(m.k,l,mq[0],my,rest,kk?cam.p:PV());
+  it.push({v:V(x+.5,y+.5),f:()=>{const z=m&&ZIT[m.k]?ZIT[m.k][2]*MK:0,id=i>=0?G.ids[i]:'',mp=FAM[id]&&!FAM[id].dog,cpv=Math.cos(PV()),fh=FAM[id]?.h||.5,mq=P(x+.5,y+.5),kk=m&&m.k==='kleed',my=mq[1]+(m&&!kk?BL()*cpv*sc*MK*.36*HOOG[m.k]:0),mz=l=>zetMeubel(m.k,l,mq[0],my,rest,kk?cam.p:PV());
    if(m)mz(1);
    if(i>=0){let dz=0;if(anim[i]){const t=(now-anim[i])/480;if(t<1&&!rust){dz=t<.45?1.1*(1-(t/.45)**2):.16*Math.sin((t-.45)/.55*Math.PI);nog=1}else delete anim[i]}
     const q=voetpunt(c,z+dz,fh*.75);if(S.klaar===2&&G.kam[c]!==dk)X.globalAlpha=.5;const L=!rust,mens=!!FAM[G.ids[i]],pr=spreekt(i)&&mens,zw=zwaai[i]&&now>=zwaai[i]&&now-zwaai[i]<1300,an=balk.find(b=>b.i>=0&&b.i!==i&&S.p[b.i]>=0&&G.kam[S.p[b.i]]===G.kam[c]),sp=an?P(C(G,S.p[an.i])+.5,R(G,S.p[an.i])+.5)[0]-q[0]:null,T=now+i*977;
@@ -708,16 +709,14 @@ addEventListener('pointermove',e=>{if(!pt||e.pointerId!==pt.id)return;if(drag)re
  if(pt.t==='chip'){if(pt.y-e.clientY>12||e.pointerType==='mouse'&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>12){sel=pt.i;ui();drag={i:pt.i,c:-1,x:-99,y:-99};sleep(e)}return}
  const[x,y]=plek(e),dx=x-pt.x,dy=y-pt.y;if(!pt.w&&Math.hypot(dx,dy)<8)return;pt.w=1;
  if(pt.f>=0){const i=S.p.indexOf(pt.f);sel=i;ui();drag={i,c:-1};return sleep(e)}
- cam.y=cam.ty=pt.ty-dx*.009;cam.p=cam.tp=Math.max(.74,Math.min(Math.PI/2,pt.tp+dy*.006));$('#plan').setAttribute('aria-pressed',cam.tp>1.5);teken()});
+ cam.y=cam.ty=0;cam.p=cam.tp=Math.max(.74,Math.min(Math.PI/2,pt.tp+dy*.006));$('#plan').setAttribute('aria-pressed',cam.tp>1.5);teken()});
 let slik=0;
 const los=e=>{if(!pt||e.pointerId!==pt.id)return;const q=pt;pt=null;if(drag){const d=drag;drag=null;$('#bels').classList.remove('sleep');slik=q.t==='chip'?performance.now():0;if(e.type==='pointercancel')return teken();if(d.c>=0)plaats(d.i,d.c);else if(S.p[d.i]>=0){plaats(d.i,-1);zeg(`${Naam(d.i)} is van het bord.`)}else teken();return}
  if(q.t==='cv'&&!q.w&&e.type==='pointerup'){const c=q.f>=0?q.f:prik(q.x,q.y);cursor=-1;if(c>=0)tik(c)}};
 addEventListener('pointerup',los);addEventListener('pointercancel',los);
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()-slik<300)return;sel=+b.dataset.i;klink.tik(G.ids[sel]);ui()};
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;ui();zeg({zet:'Tik op een tegel om iemand neer te zetten.',m:'Tik op tegels waar deze figuur misschien staat.',x:'Streep tegels weg voor deze figuur.'}[mode],2600)};
-const stap=d=>{const k=Math.round((cam.ty+.42*(cam.tp<1.5))/(Math.PI/2))+d;cam.ty=k*Math.PI/2-(cam.tp<1.5?.42:0);teken()};
-$('#rl').onclick=()=>stap(1);$('#rr').onclick=()=>stap(-1);
-$('#plan').onclick=()=>{const top=cam.tp<1.5,k=Math.round((cam.ty+(top?.42:0))/(Math.PI/2));cam.tp=top?Math.PI/2:.92;cam.ty=top?Math.round(cam.ty/(2*Math.PI))*2*Math.PI:k*Math.PI/2-.42;$('#plan').setAttribute('aria-pressed',top);teken()};
+$('#plan').onclick=()=>{const top=cam.tp<1.5;cam.tp=top?Math.PI/2:.92;cam.ty=0;$('#plan').setAttribute('aria-pressed',top);teken()};
 $('#undo').onclick=()=>{stil();const h=S.h.pop();if(!h)return zeg('Er is niets om terug te draaien.',2000);[S.p,S.nt]=JSON.parse(h);fout=[];hintStap=null;ui();bewaar()};
 $('#hint').onclick=hint;
 $('#wis').onclick=()=>{stil();if(!S.p.some(c=>c>=0)&&!S.nt.some(o=>Object.keys(o).length))return;snap();S.p.fill(-1);S.nt=S.nt.map(()=>({}));fout=[];hintStap=null;sel=0;ui();bewaar();zeg('Het huis is leeg. Met de pijl terug haal je alles weer op.')};
