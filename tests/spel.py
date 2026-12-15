@@ -1,6 +1,6 @@
 """Alle zaken: precies één oplossing, uit te spelen tot de bekentenis, en geen afgekapte aanwijzingen."""
 from playwright.sync_api import sync_playwright
-from hulp import Server, account, klaar, pagina, zet_neer
+from hulp import Server, account, klaar, niveau, pagina, zet_neer
 
 # Telt los van de oplosser van het spel zelf alle mogelijke opstellingen (brute kracht)
 UNIEK = """()=>{const f=huisdoku,fout=[];
@@ -24,7 +24,7 @@ try:
             if pg.locator("#home").is_hidden():
                 pg.click("#huis")
                 pg.wait_for_timeout(120)
-            pg.click(f'[data-lv="{lv}"]')
+            niveau(pg, lv)
             pg.click(f'[data-z="{zid}"]')
             pg.click("#start")
             pg.wait_for_timeout(100)

@@ -92,14 +92,21 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #kop #groet{font:800 22px/1.2 'Comic Relief',Inter,sans-serif;margin:8px auto 2px;min-height:26px;overflow-wrap:anywhere}#kop p{margin:6px auto 0;text-align:center;font-weight:600;padding:0 24px;color:light-dark(#430b22,#ffe3ea)}
 #gezin{display:block;width:100%;height:clamp(190px,50vw,300px)}
 #kies{max-width:1080px;margin:0 auto;padding:16px 16px 0}
-#nivo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#nivo button{padding:10px 4px;font-size:14px;line-height:1.3;border-radius:16px}#nivo b{display:block;font:800 18px/1.2 'Comic Relief',Inter,sans-serif}#nivo small{display:block;font-size:13px;font-weight:400;margin-top:2px}
-#nivo button[aria-pressed=true]{background:var(--hot);color:var(--on)}
-#lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:8px;margin:14px 0}
+#nivo{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto;padding-top:6px}
+#nivo button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:12px 6px 13px;border-radius:20px;text-align:center;font-weight:400;font-size:13px;line-height:1.25;color:var(--ink);background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .15s,box-shadow .15s,background-color .2s}
+#nivo button:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}#nivo button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+#nivo canvas{width:56px;height:56px;border-radius:14px;background:var(--bg);margin-bottom:4px}
+#nivo b{display:block;font:800 clamp(17px,4.6vw,22px)/1.1 'Comic Relief',Inter,sans-serif}#nivo .mt{font-weight:600;color:var(--soft)}
+#nivo .bar{display:block;width:78%;height:7px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,transparent);margin:7px 0 4px;overflow:hidden}#nivo .bar i{display:block;height:100%;border-radius:inherit;background:#e5487f}
+#nivo small{display:block;font-size:12.5px}#nivo .bz{font-weight:600;background:color-mix(in srgb,currentColor 10%,transparent);border-radius:9px;padding:1px 7px;margin-top:3px}
+#nivo .x{position:absolute;top:-11px;right:-9px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 19px/27px Inter,sans-serif;display:none;box-shadow:0 2px 0 var(--line)}
+#nivo [aria-expanded=true]{background:var(--hot);color:var(--on);border-color:var(--on)}#nivo [aria-expanded=true] .mt{color:inherit}#nivo [aria-expanded=true] .bar i{background:var(--on)}#nivo [aria-expanded=true] .x{display:block}
+#nivo.open [aria-expanded=true]{grid-column:2}#nivo .weg{position:absolute;pointer-events:none;margin:0}
+#lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:8px;margin:20px 0 0}#lijst:empty{display:none}
 #lijst button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px 10px 10px;border-radius:18px;font-weight:400;font-size:15px;line-height:1.3}
 #lijst canvas{flex:none;width:68px;height:68px;background:#f5b5c3;border-radius:14px}#lijst span{flex:1}#lijst b{display:block;font:800 18px/1.15 'Comic Relief',Inter,sans-serif;margin-bottom:2px}
 #lijst small{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-top:3px}#lijst .op canvas{background:var(--hot)}
-#verras{width:100%;background:var(--ink);color:var(--bg);min-height:52px;border-radius:16px}
+#verras{width:100%;margin-top:18px;background:var(--ink);color:var(--bg);min-height:52px;border-radius:16px}
 #prijzen{margin-top:30px}#prijs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px 16px;margin-top:12px}
 #prijs figure{margin:0;display:flex;gap:12px;align-items:center}#prijs canvas{flex:none;width:56px;height:56px;border-radius:50%;background:var(--card);filter:grayscale(1);opacity:.5}#prijs .op canvas{background:var(--hot);filter:none;opacity:1}
 #prijs figcaption{font-size:14px;line-height:1.3;color:var(--soft)}#prijs b{display:block;font-size:16px;color:var(--ink)}
@@ -636,13 +643,40 @@ setInterval(()=>{if(S&&!S.klaar&&S.start&&$('#home').hidden&&!document.hidden)S.
 /* ---------- startpagina ---------- */
 const prop=(c,id)=>{const g=c.getContext('2d'),w=c.width;if(!PLAAT[id])id=zaakVan(id).x;g.clearRect(0,0,w,w);if(PLAAT[id])plaat(g,id,w*.06,w*.06,w*.88);else pop(g,w/2,w*(id==='taart'?.72:.84),w*(id==='taart'?1.3:1.25),.92,id)};
 const groet=()=>{const u=new Date().getHours(),g=u<6?'Goedenacht':u<12?'Goedemorgen':u<18?'Goedemiddag':'Goedenavond';$('#groet').textContent=g+(speler?', '+speler:'')+'!'};
-const thuis=()=>{groet();if(G&&S)stil();const lv=opslag.lv||5,l=ZAAK.filter(z=>z.lv===lv);$('#home').hidden=false;$('#dossier').classList.remove('open');
- $('#nivo').innerHTML=[5,6,7].map(n=>`<button type="button" data-lv="${n}" aria-pressed="${n===lv}"><b>${LVN[n][0]}</b>${LVN[n][1]}<small>${ZAAK.filter(z=>z.lv===n&&opslag.op[z.id]).length} van 10 opgelost</small></button>`).join('');
- $('#lijst').innerHTML=l.map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span><b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('');
- document.querySelectorAll('#lijst button').forEach(b=>prop(b.firstChild,b.dataset.z));kastje();geluidknop();gezin()};
-$('#nivo').onclick=e=>{const b=e.target.closest('button');if(!b)return;opslag.lv=+b.dataset.lv;bewaar();thuis()};
+/* niveaukaarten: dicht drie naast elkaar, open schuift de gekozen naar het midden met de zaken eronder */
+let lvOpen=null,lvA=[],lvTo=0;
+const bezigZ=z=>{const o=opslag.st[z.id]?.S;return!!o&&o.klaar!==2&&(o.klaar===1||o.p.some(c=>c>=0))};
+const rustig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rooster=(c,n)=>{const g=c.getContext('2d'),w=c.width,m=w*.1,k=(w-2*m)/n,f=Object.values(FAM).map(f=>f.c),p=[[1,3,0,4,2],[1,3,5,0,2,4],[2,5,1,4,0,6,3]][n-5];
+ g.clearRect(0,0,w,w);for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=(x+y)%2?'rgba(217,130,153,.45)':'rgba(217,130,153,.25)';g.beginPath();g.roundRect(m+x*k+1.5,m+y*k+1.5,k-3,k-3,k*.2);g.fill()}
+ p.forEach((x,y)=>{g.fillStyle=f[y%f.length];g.beginPath();g.arc(m+(x+.5)*k,m+(y+.5)*k,k*.33,0,7);g.fill()})};
+const kaarten=()=>{$('#nivo').innerHTML=[5,6,7].map(n=>{const l=ZAAK.filter(z=>z.lv===n),o=l.filter(z=>opslag.op[z.id]).length,b=l.filter(bezigZ).length;
+ return`<button type="button" data-lv="${n}" aria-expanded="false" aria-controls="lijst"><span class="x" aria-hidden="true">×</span><canvas width="168" height="168" aria-hidden="true"></canvas><b>${LVN[n][0]}</b><span class="mt">${LVN[n][1]}</span><span class="bar"><i style="width:${o*100/l.length}%"></i></span><small>${o} van ${l.length} opgelost</small>${b?`<small class="bz">${b} bezig</small>`:''}</button>`}).join('');
+ document.querySelectorAll('#nivo canvas').forEach((c,i)=>rooster(c,i+5))};
+const zetNivo=()=>{const N=$('#nivo');N.classList.toggle('open',!!lvOpen);for(const b of N.children){const d=+b.dataset.lv===lvOpen;b.setAttribute('aria-expanded',d);b.hidden=!!lvOpen&&!d;b.classList.remove('weg');b.removeAttribute('style');b.removeAttribute('aria-hidden')}};
+const zaken=()=>{$('#lijst').innerHTML=ZAAK.filter(z=>z.lv===lvOpen).map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span><b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('');
+ document.querySelectorAll('#lijst button').forEach(b=>prop(b.firstChild,b.dataset.z))};
+const stopNivo=()=>{lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);zetNivo();if(!lvOpen&&$('#lijst').firstChild)zaken()};
+const kiesNivo=n=>{stopNivo();if(!n&&!lvOpen)return;const N=$('#nivo'),B=[...N.children],plek=B.map(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]),oud=lvOpen,rust=rustig();
+ lvOpen=n;if(n){opslag.lv=n;bewaar()}zetNivo();const kaart=B.find(b=>+b.dataset.lv===(n||oud)),i=B.indexOf(kaart),T=420,ease='cubic-bezier(.22,.9,.28,1)',L=$('#lijst');
+ if(n){zaken();const e=L.firstChild;if(e.getBoundingClientRect().top>innerHeight-90){const h=$('#home');h.scrollTo({top:h.scrollTop+N.getBoundingClientRect().top-12,behavior:rust?'auto':'smooth'})}e.focus({preventScroll:true})}
+ else kaart.focus({preventScroll:true});
+ if(rust){if(!n)zaken();return}
+ const dx=plek[i][0]-kaart.offsetLeft,dy=plek[i][1]-kaart.offsetTop;if(dx||dy)lvA.push(kaart.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:T,easing:ease}));
+ if(n){B.forEach((b,j)=>{if(b===kaart)return;b.hidden=false;b.classList.add('weg');b.setAttribute('aria-hidden','true');Object.assign(b.style,{left:plek[j][0]+'px',top:plek[j][1]+'px',width:plek[j][2]+'px',height:plek[j][3]+'px'});
+   lvA.push(b.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(10px) scale(.82)`}],{duration:T*.6,easing:'ease-in',fill:'forwards'}))});
+  lvTo=setTimeout(()=>{B.forEach(b=>{if(b!==kaart)b.getAnimations().forEach(a=>a.cancel())});zetNivo()},T);
+  [...L.children].forEach((b,j)=>lvA.push(b.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:320,delay:T*.55+j*45,easing:ease,fill:'backwards'})))}
+ else{B.forEach(b=>{if(b!==kaart)lvA.push(b.animate([{opacity:0,transform:'scale(.82)'},{opacity:1,transform:'none'}],{duration:T*.8,delay:T*.3,easing:ease,fill:'backwards'}))});
+  [...L.children].forEach((b,j,a)=>lvA.push(b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px)'}],{duration:180,delay:Math.min(a.length-1-j,6)*18,easing:'ease-in',fill:'forwards'})));
+  lvTo=setTimeout(()=>{[...L.children].forEach(b=>b.getAnimations().forEach(a=>a.cancel()));zaken()},T*.75)}};
+const thuis=()=>{groet();const terug=$('#home').hidden&&Z;if(G&&S)stil();$('#home').hidden=false;$('#dossier').classList.remove('open');
+ if(terug)lvOpen=Z.lv;else if(lvOpen==null){const b=ZAAK.filter(bezigZ).sort((a,c)=>(opslag.st[c.id].S.t||0)-(opslag.st[a.id].S.t||0))[0];lvOpen=b?b.lv:0}
+ lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);kaarten();zetNivo();zaken();kastje();geluidknop();gezin()};
+$('#nivo').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('weg'))return;const n=+b.dataset.lv;kiesNivo(n===lvOpen?0:n)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lvOpen&&!$('#home').hidden&&$('#poort').hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))kiesNivo(0)});
 $('#lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=zaakVan(b.dataset.z);laad(z,opslag.st[z.id]?.S.klaar===2)};
-$('#verras').onclick=()=>{const l=ZAAK.filter(z=>z.lv===(opslag.lv||5));laad(kies1(l),1)};
+$('#verras').onclick=()=>{const l=ZAAK.filter(z=>z.lv===(lvOpen||opslag.lv||5));laad(kies1(l),1)};
 $('#huis').onclick=thuis;
 // het gezin op de voorkant
 let gt=0;const gezin=()=>{clearTimeout(gt);const c=$('#gezin');if($('#home').hidden||!c.clientWidth)return;const D=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,rust=matchMedia('(prefers-reduced-motion:reduce)').matches,t=performance.now();if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D)}
@@ -689,7 +723,7 @@ const stuur=async()=>{dt=0;if(!speler||bezig||!vies)return;bezig=true;vies=false
 naBewaren=()=>{if(!speler)return;vies=true;ls(sleutel+':vies',1);clearTimeout(dt);dt=setTimeout(stuur,2500)};
 const haal=async()=>{try{const d=await vraagApi('GET','stand');if(d.data){voegSamen(d.data);try{localStorage[sleutel]=JSON.stringify(opslag)}catch(e){}}zetRev(d.rev);stat('Je voortgang is bewaard.');if(!$('#home').hidden)thuis();if(vies||!d.data)vies=true,stuur()}catch(e){if(e.code===401)return poort('in','Log opnieuw in om verder te spelen.');stat('Geen verbinding. Je speelt nu zonder internet.')}};
 addEventListener('online',()=>speler&&haal());document.addEventListener('visibilitychange',()=>{if(document.hidden&&vies){clearTimeout(dt);stuur()}});
-const binnen=naam=>{speler=naam;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');groet();adres();haal()};
+const binnen=naam=>{speler=naam;lvOpen=null;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');groet();adres();haal()};
 const toonPoort=()=>{const c=$('#poort canvas'),g=c.getContext('2d');g.clearRect(0,0,1260,354);['riet','erik','lotte','bello','sem','karin','henk'].forEach((id,i)=>pop(g,120+i*170,330,FAM[id].dog?300:330,.5,id,{zwaai:i%3===1,t:1}))};
 const poort=(m='in',f='')=>{modus=m;speler=null;$('#poort').hidden=false;$('#codevak').hidden=true;$('#inlog').hidden=false;$('#keus').hidden=m==='herstel';document.querySelectorAll('#keus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m));const n=m!=='in';$('#tipnaam').hidden=m!=='account';$('#tipww').hidden=!n;$('#vakcode').hidden=m!=='herstel';$('#wwt').textContent=m==='herstel'?'Nieuw wachtwoord':'Wachtwoord';$('#pww').autocomplete=n?'new-password':'current-password';$('#pga').textContent={in:'Inloggen',account:'Account maken',herstel:'Nieuw wachtwoord instellen'}[m];$('#vergeten').textContent=m==='herstel'?'Terug naar inloggen':'Wachtwoord vergeten';$('#vergeten').hidden=m==='account';fouts('#inlog',f);toonPoort()};
 const fouts=(v,t)=>{const e=$(v+' .fout');e.textContent=t||'';e.hidden=!t};
