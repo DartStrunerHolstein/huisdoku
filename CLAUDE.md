@@ -26,7 +26,7 @@ Geen buildstap en geen npm-pakketten. Wat in de repo staat, staat online.
 | `public/letters/` | Comic Relief (koppen) en Inter (tekst), Open Font License |
 | `server.js` | Levert de site en de API (`/api/...`): accounts, inloggen, voortgang |
 | `db.js` | SQLite via `node:sqlite`, wachtwoorden met scrypt, dagelijkse reservekopie |
-| `beheer.js` | Terminalhulp: `lijst`, `herstel NAAM`, `weg NAAM`, `beheerder NAAM`, `gewoon NAAM` |
+| `beheer.js` | Terminalhulp: `lijst`, `herstel NAAM`, `weg NAAM`, `beheerder NAAM`, `gewoon NAAM`, `feedback`. Online altijd met `DATA_DIR=~/huisdoku-data` ervoor, anders kijkt hij in een lege database in `~/huisdoku/data` |
 | `tests/` | Zie onder |
 
 Nodig: Node 22.13 of nieuwer (online draait 24).
