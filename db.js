@@ -1,0 +1,28 @@
+'use strict';
+// Opslag: één SQLite-bestand. Dat kan veel spelers tegelijk aan en raakt niet half geschreven.
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), { promisify } = require('node:util');
+const waarschuw = process.emitWarning; process.emitWarning = (w, ...r) => /SQLite/.test(String(w)) ? undefined : waarschuw.call(process, w, ...r);
+const { DatabaseSync } = require('node:sqlite');
+process.umask(0o077); // alleen leesbaar voor dit account
+const MAP = process.env.DATA_DIR || path.join(__dirname, 'data');
+fs.mkdirSync(path.join(MAP, 'backup'), { recursive: true, mode: 0o700 });
+const db = new DatabaseSync(path.join(MAP, 'famdoku.db'));
+db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;
+CREATE TABLE IF NOT EXISTS speler(id INTEGER PRIMARY KEY, naam TEXT NOT NULL, sleutel TEXT NOT NULL UNIQUE, ww TEXT NOT NULL, herstel TEXT NOT NULL, gemaakt INTEGER NOT NULL, gezien INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessie(hash TEXT PRIMARY KEY, speler INTEGER NOT NULL REFERENCES speler(id) ON DELETE CASCADE, tot INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessie_speler ON sessie(speler);
+CREATE TABLE IF NOT EXISTS stand(speler INTEGER PRIMARY KEY REFERENCES speler(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);`);
+const scrypt = promisify(crypto.scrypt);
+// Wachtwoorden staan er alleen als scrypt-afdruk in, elk met eigen zout
+const maakHash = async t => { const z = crypto.randomBytes(16), h = await scrypt(t.normalize('NFKC'), z, 32); return z.toString('hex') + ':' + h.toString('hex') };
+const klopt = async (t, bewaard) => { const [z, h] = bewaard.split(':'), n = await scrypt(String(t).normalize('NFKC'), Buffer.from(z, 'hex'), 32); return crypto.timingSafeEqual(n, Buffer.from(h, 'hex')) };
+const LET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const maakCode = () => Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => LET[crypto.randomInt(LET.length)]).join('')).join('-');
+const schoonCode = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const sleutelVan = n => n.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+const backup = () => {
+  const d = path.join(MAP, 'backup'), dag = new Date().toISOString().slice(0, 10), f = path.join(d, `famdoku-${dag}.db`);
+  if (!fs.existsSync(f)) { db.prepare('VACUUM INTO ?').run(f); fs.chmodSync(f, 0o600) }
+  fs.readdirSync(d).filter(n => /^famdoku-\d{4}-\d\d-\d\d\.db$/.test(n)).sort().slice(0, -14).forEach(n => fs.unlinkSync(path.join(d, n)));
+};
+module.exports = { db, maakHash, klopt, maakCode, schoonCode, sleutelVan, backup };
