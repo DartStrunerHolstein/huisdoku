@@ -1,6 +1,6 @@
 # Huisdoku
 
-Nederlandse puzzel: een sudoku met familieleden in een draaibaar poppenhuis. Eén figuur per rij en kolom, aanwijzingen als "stond naast een wasmachine" of "één kolom oostelijker dan haar oma" (stamboom nodig), en aan het eind wijs je de dader aan. 30 zaken: 10 makkelijk (5x5), 10 gemiddeld (6x6), 10 pittig (7x7).
+Nederlandse puzzel: een sudoku met familieleden in een draaibaar poppenhuis. Eén figuur per rij en kolom, aanwijzingen als "stond naast een wasmachine" of "één kolom oostelijker dan haar oma" (stamboom nodig), en aan het eind wijs je de dader aan. 40 zaken: 10 makkelijk (5x5), 10 gemiddeld (6x6), 10 pittig (7x7) en 10 zeer ervaren (2x 8x8 met twee tijdstippen, 2x 9x9, 2x 10x10, 4x 12x12).
 
 ## Afspraken met Patrick
 
@@ -21,7 +21,7 @@ Geen buildstap en geen npm-pakketten. Wat in de repo staat, staat online.
 | Bestand | Wat |
 |---|---|
 | `public/index.html` | Het hele spel: HTML, CSS en één script. Zoek op `/* ----------` voor de onderdelen |
-| `public/beheer.html` | Beheerpagina met cijfers (alleen voor beheerders, `noindex`). Eigen `<script>`, laadt `api/beheer` |
+| `public/beheer.html` | Beheerpagina met cijfers. De server geeft hem alleen aan een ingelogde beheerder (`BEHEERPAGINA` in `server.js`), anderen krijgen een gewone 404. Eigen `<script>`, laadt `api/beheer` |
 | `public/sw.js` | Offline werken. De pagina komt eerst van het net, de rest uit de cache. Andere `.html` dan `index.html` laat hij met rust |
 | `public/letters/` | Comic Relief (koppen) en Inter (tekst), Open Font License |
 | `server.js` | Levert de site en de API (`/api/...`): accounts, inloggen, voortgang |
@@ -38,6 +38,8 @@ Nodig: Node 22.13 of nieuwer (online draait 24).
 - Verander je iets in `maak`, `PLAN` of `ROOM`, dan verandert bij hetzelfde zaadje ook het huis. Spelers die midden in een zaak zitten, zien dan een ander huis met hun oude zetten. Vermijd dat, of verhoog dan de zaadjes van lopende zaken.
 - **Tekst** per figuur staat in `KAR`, bekentenissen in `BEKEN` en `SCHULD`. Ballonnen zijn sfeer en mogen nooit verklappen of iemand goed staat.
 - **Meubels** worden met code getekend in `meubel()`, voorwerpen in `PLAAT` (vel van 100x100), figuren in `pop()`. De voorkant kijkt altijd naar de speler.
+- **Zeer ervaren**: `lv` is de grootte van het huis (8, 9, 10 of 12). Op de startpagina staan ze samen onder kaart 8 (`NIV`). Grote huizen gebruiken ook de familie en kamers met `v:8` in `FAM` en `ROOM` (Kees, Bep, Noor, Daan, Fien; zolderkamer, werkkamer, eetkamer, logeerkamer). Die doen in kleinere huizen nooit mee, zodat die precies gelijk blijven. De stamboom wordt groot vanaf 8x8 (`boom`). Vanaf 9x9 zijn er knoppen om in te zoomen; knijpen en het scrollwiel werken ook, ingezoomd schuif je met slepen.
+- **Twee tijdstippen** (`tw:1`, alleen bij `ty:'bij'`): iedereen staat er om 8 uur en om 9 uur, per tijdstip één per rij en kolom; het voorwerp blijft staan. De dader is de enige die om 9 uur in de kamer met het voorwerp was en om 8 uur nog niet. Een aanwijzing heeft `w`: 0 = 8 uur, 1 = 9 uur, 2 = over zichzelf (bleef in dezelfde kamer, stond om 9 uur noordelijker dan om 8 uur). De oplosser rekent met 2n figuren (`VA`, `VB`, `LAGEN`); de stand bewaart beide tijdstippen in `S.lp`/`S.ln`, `S.nu` is het tijdstip dat je ziet.
 - `window.huisdoku` is er voor de tests.
 
 ### Nieuwe zaak toevoegen
@@ -45,7 +47,7 @@ Nodig: Node 22.13 of nieuwer (online draait 24).
 1. Voeg een regel toe aan `ZAAK` met een unieke `id`. Begin altijd met `{id:'...',lv:N,`: de server leest de zaken in die volgorde uit `index.html`. Verander of hergebruik bestaande `id`'s nooit: de voortgang van spelers hangt eraan.
 1. Voeg een tekening toe in `PLAAT` met dezelfde `id` (of met de waarde van `x`).
 2. Nieuw meubel? Dan ook in `HOOG`, `D` in `meubel()`, `ROOM` en `THUIS`.
-3. Op een paar plekken staat nog "van 10" en 10 zaken per niveau vast: zoek op `van 10` en `>9` (prijzen).
+3. Op een paar plekken staat nog "van 10" en 10 zaken per niveau vast: zoek op `van 10` en `>9` (prijzen). Een nieuwe huisgrootte heeft ook `PLAN` nodig, een plek in `PUNT` en de regex in `server.js`, en `LV` in `beheer.html`.
 4. Draai `python3 tests/spel.py`.
 
 Toon: huiselijk, droog, zonder geweld. Noem geen voornaam in het verhaal als die persoon de dader kan zijn, en zet de eigenaar van een voorwerp in `niet`.
@@ -57,8 +59,8 @@ Toon: huiselijk, droog, zonder geweld. Noem geen voornaam in het verhaal als die
 - **Zet SQLite niet terug op WAL.** De schijf van de hosting is een netwerkschijf en de terminal draait op een andere computer dan de site.
 - De inhoud van het `<script>` krijgt automatisch een hash in de beveiligingsregels (CSP). Gebruik daarom één `<script>`-blok zonder attributen en geen `onclick="..."` in de HTML.
 - Verander je wat er wordt bewaard, pas dan ook "Wat bewaren we van je?" op het inlogscherm aan.
-- **Ranglijst** (`GET /api/ranglijst`): de server rekent punten uit de stand (`op`, `uit`, `prijs`). Die komt van de speler zelf, dus alleen bekende zaken tellen en tijden en aantallen worden begrensd. De zaken leest de server uit `ZAAK` in `index.html`; daar staat geen tweede lijst van. Per opgeloste zaak 10/15/20 punten, plus 5 zonder hint en 5 als de eerste beschuldiging raak was. Wie niet op de lijst wil, zet `zichtbaar` uit (`POST /api/zichtbaar`). De lijst staat hooguit een minuut in het geheugen.
-- **Beheerder**: kolom `beheer` in `speler`, alleen te zetten met `node beheer.js beheerder NAAM`. Die ziet `beheer:true` in `api/ik` en mag `beheer.html` en `api/beheer` openen; anderen krijgen 403. Nooit wachtwoorden, herstelcodes of sessies in `api/beheer`.
+- **Ranglijst** (`GET /api/ranglijst`): de server rekent punten uit de stand (`op`, `uit`, `prijs`). Die komt van de speler zelf, dus alleen bekende zaken tellen en tijden en aantallen worden begrensd. De zaken leest de server uit `ZAAK` in `index.html`; daar staat geen tweede lijst van. Per opgeloste zaak 10/15/20 punten (zeer ervaren: 25/30/35/40 voor 8/9/10/12), plus 5 zonder hint en 5 als de eerste beschuldiging raak was. Wie niet op de lijst wil, zet `zichtbaar` uit (`POST /api/zichtbaar`). De lijst staat hooguit een minuut in het geheugen.
+- **Beheerder**: kolom `beheer` in `speler`, alleen te zetten met `node beheer.js beheerder NAAM`. Die ziet `beheer:true` in `api/ik` en mag `beheer.html` en `api/beheer` openen. Anderen krijgen bij `beheer.html` een 404 en bij `api/beheer...` 401 of 403 (getest in `tests/beheer.py`). Nooit wachtwoorden, herstelcodes of sessies in `api/beheer`.
 - Nieuwe kolommen komen er bij het starten vanzelf bij (`PRAGMA table_info`, dan `ALTER TABLE`). Na een verandering in `server.js` of `db.js` moet de site opnieuw starten (Restart in alwaysdata).
 
 ## Pakketten
@@ -84,7 +86,7 @@ Extra zaken, 10 per pakket en per niveau, voor €5. Geen betaalsysteem: de spel
 ## Testen
 
 ```
-python3 tests/spel.py       # 600 huizen nagerekend, alle 30 zaken uitgespeeld, aanwijzingen passen
+python3 tests/spel.py       # 800 huizen nagerekend, alle 40 zaken uitgespeeld, aanwijzingen passen
 python3 tests/accounts.py   # accounts, twee toestellen, offline, herstelcode, verwijderen
 python3 tests/beheer.py     # ranglijst, punten, zichtbaar, beheerdersrol, beheer.html
 python3 tests/feedback.py   # feedback versturen, beheer, status, terminal
@@ -109,9 +111,9 @@ Site van het type Node.js, command `node server.js`, map `~/huisdoku`, opslag `~
 
 ## Open punten
 
-1. Nog niet getest op een echte telefoon: slepen, geluid, installeren op het beginscherm.
+1. Nog niet getest op een echte telefoon: slepen, geluid, installeren op het beginscherm, kantelen, figuur loslaten, pakketten, en voor zeer ervaren: knijpen om te zoomen, 12x12 en de 8 uur/9 uur-knoppen.
 2. De naam is nog niet definitief. Bij een nieuwe naam: zoek op `huisdoku` (ook het testadres `VOOR` in `server.js`, de cookie, de cache en de databasenaam in `db.js`). Laat bestaande spelers hun gegevens houden.
 3. Eigen domein koppelen zodra de naam vaststaat.
 4. Contactadres in "Wat bewaren we van je?".
-5. Pakketten: volgende pakketten schrijven (gemiddeld en pittig). Het eerste, `huiselijk` (10 makkelijke zaken), staat online.
+5. Pakketten: `huiselijk` (makkelijk), `huisregels` (gemiddeld) en `logeerweekend` (pittig) staan in `huisdoku-pakketten`. Nog geen pakket voor zeer ervaren (de server accepteert alleen lv 5, 6 en 7).
    Online haalt `~/huisdoku-pakketten` op met een eigen leessleutel (`~/.ssh/pakketten`, deploy key "alwaysdata" op GitHub, `core.sshCommand` met `-F /dev/null` omdat de standaardsleutel bij `huisdoku` hoort). `git pull` werkt zonder wachtwoord.

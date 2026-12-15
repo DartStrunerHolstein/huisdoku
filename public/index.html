@@ -36,6 +36,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #stage{position:relative;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #cam{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}
+#tijd{position:absolute;left:50%;bottom:8px;translate:-50% 0;display:flex;background:var(--card);border-radius:12px;padding:3px}#tijd[hidden]{display:none}#tijd button{min-height:38px;padding:0 12px;background:none;font-size:15px;border-radius:10px}#tijd button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #cam button{width:44px;padding:0}#cam button[hidden]{display:none}#cam button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 #msg{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:14px;font-weight:600;font-size:15px;transition:opacity .25s;pointer-events:none;text-align:center}
 #msg.uit{opacity:0}
@@ -49,7 +50,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 </style>
 <main id="stage"><canvas id="cv" tabindex="0" aria-label="Poppenhuis. Pijltjes verplaatsen de cursor, enter zet de gekozen persoon neer."></canvas>
 <div id="msg" role="status"></div><div id="bels" aria-live="polite"><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div></div>
-<div id="cam"><button type="button" id="zuit" aria-label="Uitzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="zin" aria-label="Inzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
+<div id="tijd" hidden><button type="button" data-t="0">8 uur</button><button type="button" data-t="1">9 uur</button></div><div id="cam"><button type="button" id="zuit" aria-label="Uitzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="zin" aria-label="Inzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
 <style>
 #desk{padding:4px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
@@ -204,7 +205,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <section><h2>Aanwijzingen</h2><ul id="alle"></ul></section>
 <section><h2>De familie</h2><svg id="boom" viewBox="0 0 360 268" role="img" aria-label="Stamboom: Riet en Henk zijn de ouders van Karin en Joost. Karin en Erik zijn de ouders van Sem en Lotte. Bello is de hond."></svg></section>
 <section><h2>De meubels</h2><div id="spul"></div></section>
-<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep omhoog of omlaag over het huis om het te kantelen. Met de knop rechtsonder kijk je van boven. Noord is altijd boven. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul><button type="button" id="fbdos">Feedback geven</button></section></aside>
+<section><h2>Zo speel je</h2><ul id="regels"><li>Wat figuren in hun tekstballon zeggen is voor de sfeer. Alleen de aanwijzingen hierboven tellen.</li><li>In elke rij en elke kolom staat precies één figuur. Is er een voorwerp, dan telt dat mee als figuur.</li><li>Stoel, bank, bed, bad en kleed zijn vrij om op te staan. Op de andere meubels kan niemand staan.</li><li>‘Direct naast’ is links, rechts, boven of onder, in dezelfde kamer.</li><li>Bij een zaak met twee tijdstippen zet je iedereen twee keer neer: om 8 uur en om 9 uur. Wissel met de knoppen onder het huis. Het voorwerp blijft op zijn plek.</li><li>Namen staan er niet altijd bij. ‘Haar broer’ zoek je op in de stamboom.</li><li>Hoe je de dader herkent, verschilt per zaak. Het staat altijd bovenaan bij ‘Gezocht’. Gaat het om een kamer, dan is de naam daarvan geel.</li><li>Sleep omhoog of omlaag over het huis om het te kantelen. Met de knop rechtsonder kijk je van boven. Noord is altijd boven. Sleep een figuur om hem te verplaatsen, of van het bord af om hem weg te halen.</li></ul><button type="button" id="fbdos">Feedback geven</button></section></aside>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -262,8 +263,8 @@ const ZAAK=[
 {id:'sleutel',lv:7,ty:'bij',x:'sleutel',n:'de autosleutel',t:'De zoekgeraakte autosleutel',v:'Wie had de autosleutel?',s:'De hele familie staat klaar met jassen aan. Alleen de autosleutel is weg. Iedereen zoekt al een half uur, en één iemand zoekt verdacht langzaam.',b:'Ik had helemaal geen zin in het museum.',hond:'Bello rammelt als hij loopt. Dat deed hij gisteren nog niet.',e:'Ze gaan op de fiets. Het museum blijkt op maandag gesloten.'},
 {id:'pan',lv:7,sp:'stroop',ty:'kamer',x:'keuken',t:'De pannenkoek aan het plafond',v:'Wie gooide de pannenkoek omhoog?',s:'Er hangt een pannenkoek aan het keukenplafond. Hij hangt daar goed. Af en toe valt er een druppel stroop naar beneden, precies in iemands nek.',b:'De eerste drie ving ik gewoon weer op.',e:'De pannenkoek valt om kwart over zes naar beneden. Bello was er klaar voor.'},
 
-{id:'oliebol',lv:8,ty:'bij',x:'oliebol',n:'de schaal oliebollen',t:'De oliebol met de meeste rozijnen',v:'Wie pakte de beste oliebol?',s:'Het is oudejaarsavond. Op de schaal lag één oliebol die iedereen had gezien: dik, rond en vol rozijnen. Om twaalf uur zou hij eerlijk verdeeld worden. Om half twaalf ligt er alleen nog poedersuiker.',b:'Het is bijna nieuwjaar. Ik begon alvast met goede voornemens: morgen pas.',hond:'Bello niest. Er komt een wolkje poedersuiker uit.',e:'Het nieuwe jaar begint met een nieuwe schaal oliebollen. De dader bakt ze, en krijgt de lelijkste.'},
-{id:'dutje',lv:8,sp:'dekentje',ty:'op',x:'bank',t:'Het dutje tijdens het bezoek',v:'Wie sliep er door het bezoek heen?',s:'De buren kwamen op de koffie en bleven twee uur. Halverwege het verhaal over hun nieuwe dakgoot klonk er gesnurk. Niet hard, maar wel heel regelmatig.',b:'Ik luisterde met mijn ogen dicht. Over de dakgoot weet ik nu alles.',e:'De buren komen volgende week terug, met foto’s van de dakgoot. De dader mag naast ze zitten.'},
+{id:'oliebol',lv:8,tw:1,ty:'bij',x:'oliebol',n:'de schaal oliebollen',t:'De oliebol met de meeste rozijnen',v:'Wie pakte de beste oliebol?',s:'Het is oudejaarsavond. Om 8 uur lag er op de schaal nog één oliebol die iedereen had gezien: dik, rond en vol rozijnen. Om 9 uur lag er alleen nog poedersuiker. Iemand is tussen 8 en 9 uur de kamer met de schaal binnengekomen.',b:'Het is bijna nieuwjaar. Ik begon alvast met mijn goede voornemen: morgen pas.',hond:'Bello niest. Er komt een wolkje poedersuiker uit.',e:'Het nieuwe jaar begint met een nieuwe schaal oliebollen. De dader bakt ze, en krijgt de lelijkste.'},
+{id:'kluif',lv:8,tw:1,ty:'bij',x:'bello',n:'Bello',t:'De kluif van negen uur',v:'Wie gaf Bello een kluif?',s:'Bello lag de hele avond in zijn mand en verroerde zich niet. Om 8 uur keek hij nog zielig naar zijn lege bak. Om 9 uur lag hij tevreden te knagen op een enorme kluif. Iemand is tussen 8 en 9 uur bij hem langs geweest.',b:'Hij keek zo zielig. En een kluif is geen eten, het is speelgoed.',e:'Bello mag de kluif houden. De dader laat hem morgen uit, twee keer.'},
 {id:'voetbal',lv:9,sp:'voetstappen',ty:'kamer',x:'gang',t:'De bal in de gang',v:'Wie voetbalde er in de gang?',s:'Bij de voordeur hangt een briefje: binnen niet voetballen. Toch hangt de lamp scheef, zit er een rond moddervlekje op het plafond en ligt er een bal achter de kapstok.',b:'Het was geen voetbal. Het was hooguit een klein beetje hooghouden.',hond:'Bello ligt met zijn neus op de bal. Hij heeft hem gevonden, zegt hij.',e:'De dader schildert het plafond. De bal gaat in de kast tot de zomer.'},
 {id:'strik',lv:9,ty:'bij',x:'bello',n:'Bello',t:'Bello met een strik',v:'Wie deed Bello een strik om?',s:'Bello loopt deftig door het huis. Om zijn nek zit een grote roze strik, met glitters. Bello vindt het prachtig. Niemand weet waar die strik vandaan komt.',b:'Hij had niks aan. Op een feestje moet je er netjes uitzien.',e:'De strik mag blijven tot na het eten. Bello heeft er nog nooit zo trots uitgezien.'},
 {id:'letters',lv:10,sp:'magneten',ty:'naast',x:'koelkast',t:'Het bericht op de koelkast',v:'Wie schreef op de koelkast?',s:'Op de koelkastdeur staan magneetletters. Vanochtend stond er nog MELK. Nu staat er IJS IS OP SORRY. In de vriezer ligt een lege doos.',b:'Ik heb het toch netjes gemeld? Met sorry erbij.',e:'Er komt nieuw ijs. De letters spellen nu: WIE HET OPEET HAALT HET.'},
@@ -312,7 +313,7 @@ ster:'p M50_8L61_36L91_38L67_57L75_88L50_71L25_88L33_57L9_38L39_36Z #ffffff|p M5
 zon:'l M50_8V22 #3a0a1e 4|l M18_22L27_32 #3a0a1e 4|l M82_22L73_32 #3a0a1e 4|l M4_48H16 #3a0a1e 4|l M84_48H96 #3a0a1e 4|c 50 62 28 #ff8a3d|c 42 52 4 #ffd02e|r 4 62 92 28 8 #3fb35d|l M20_76H44 #2f9a4d 4|l M56_82H82 #2f9a4d 4',
 uil:'p M24_34L26_8L44_22Z #a86d48|p M76_34L74_8L56_22Z #a86d48|r 20 16 60 76 28 #a86d48|r 33 52 34 34 16 #f3d3a6|c 37 40 12 #ffffff|c 63 40 12 #ffffff|c 38 41 5 #3a0a1e|c 62 41 5 #3a0a1e|p M45_50H55L50_59Z #ffd02e|l M28_92H44 #ff8a3d 4|l M56_92H72 #ff8a3d 4',
 oliebol:'r 12 70 76 16 8 #ffffff|c 50 54 28 #c98a3d|c 40 48 4.5 #5b2c14|c 60 60 4 #5b2c14|c 54 40 3.5 #5b2c14|c 38 42 3 #ffffff|c 48 34 2.5 #ffffff|c 62 38 3 #ffffff|c 68 52 2.5 #ffffff|c 44 62 2.5 #ffffff',
-dutje:'r 8 50 84 30 12 #4a86e8|r 14 38 72 22 9 #6ba1f5|r 50 30 34 18 8 #e2453f|l M60_6H74L60_20H74 #3a0a1e 3|l M80_2H88L80_10H88 #3a0a1e 2.5',
+kluif:'l M28_70L72_30 #fff3e0 14|c 22 64 10 #fff3e0|c 32 78 10 #fff3e0|c 68 22 10 #fff3e0|c 80 34 10 #fff3e0',
 voetbal:'c 50 50 34 #ffffff|p M50_36L63_45L58_60H42L37_45Z #3a0a1e|l M50_36V17 #3a0a1e 2.5|l M63_45L82_39 #3a0a1e 2.5|l M58_60L69_78 #3a0a1e 2.5|l M42_60L31_78 #3a0a1e 2.5|l M37_45L18_39 #3a0a1e 2.5',
 strik:'p M50_48L16_26Q8_48_16_70Z #ff6b9d|p M50_48L84_26Q92_48_84_70Z #ff6b9d|l M44_56L32_86 #ff6b9d 6|l M56_56L68_86 #ff6b9d 6|c 50 48 11 #ffb3c6|c 30 40 2.5 #ffffff|c 72 54 2.5 #ffffff',
 letters:'r 20 6 60 88 10 #7fdcc8|r 29 22 18 20 4 #e2453f|r 53 22 18 20 4 #ffd02e|r 29 50 18 20 4 #4a86e8|r 53 50 18 20 4 #3fb35d|r 66 74 8 14 3 #ffffff',
@@ -425,23 +426,29 @@ const naast=(G,c,f)=>[[0,1],[1,0],[0,-1],[-1,0]].some(([a,b])=>{const y=R(G,c)+a
 const DIR={N:['noordelijker',(G,a,b)=>R(G,b)-R(G,a),'rij'],Z:['zuidelijker',(G,a,b)=>R(G,a)-R(G,b),'rij'],O:['oostelijker',(G,a,b)=>C(G,a)-C(G,b),'kolom'],W:['westelijker',(G,a,b)=>C(G,b)-C(G,a),'kolom']};
 const RAND={N:['noordelijkste rij',(G,c)=>R(G,c)===0],Z:['zuidelijkste rij',(G,c)=>R(G,c)===G.n-1],O:['oostelijkste kolom',(G,c)=>C(G,c)===G.n-1],W:['westelijkste kolom',(G,c)=>C(G,c)===0]};
 const test=(G,k,a,b)=>{switch(k.t){case'room':return G.kam[a]===k.v;case'of':return k.v.includes(G.kam[a]);case'on':return G.meub[a]?.k===k.v;case'next':return naast(G,a,k.v);case'rand':return RAND[k.v][1](G,a);case'same':return G.kam[a]===G.kam[b];case'dir':return DIR[k.v][1](G,a,b)>0;case'adj':return DIR[k.v][1](G,a,b)===1}};
-const tekst=(G,k)=>{const p=G.ids[k.p],o=!FAM[p],q=k.q!=null&&noem(p,G.ids[k.q],G.n),kn=i=>ROOM[G.kamers[i].t].n;
+const tekst1=(G,k)=>{const p=G.ids[k.p],o=!FAM[p],q=k.q!=null&&noem(p,G.ids[k.q],G.n),kn=i=>ROOM[G.kamers[i].t].n;
  switch(k.t){case'room':return(o?'stond in ':'was in ')+kn(k.v);case'of':return(o?'stond in ':'was in ')+k.v.map(kn).join(' of in ');case'on':return o?'stond '+ZIT[k.v][1]:ZIT[k.v][0];
  case'next':return'stond direct naast een '+k.v;case'rand':return'stond in de '+RAND[k.v][0];case'same':return'was in dezelfde kamer als '+q;
  case'dir':return'stond '+DIR[k.v][0]+' dan '+q;case'adj':return`stond precies één ${DIR[k.v][2]} ${DIR[k.v][0]} dan ${q}`}};
-const begin=(G,ks)=>{const un=ks.filter(k=>k.q==null);return G.ids.map((_,i)=>G.vrij.filter(c=>un.every(k=>k.p!==i||test(G,k,c))))};
+// Twee tijdstippen (zaak met tw:1): iedereen staat er twee keer, om 8 uur en om 9 uur. Een aanwijzing heeft w: 0 = 8 uur, 1 = 9 uur,
+// 2 = over zichzelf (a = plek om 9 uur, b = plek om 8 uur). De oplosser rekent met 2n figuren: i om 8 uur, n+i om 9 uur. Het voorwerp staat er beide keren op dezelfde plek.
+const tekst=(G,k)=>{if(!G.tw||k.p===G.o)return tekst1(G,k);if(k.w===2)return k.t==='same'?'bleef om 9 uur in dezelfde kamer als om 8 uur':k.t==='dir'?`stond om 9 uur ${DIR[k.v][0]} dan om 8 uur`:`stond om 9 uur precies één ${DIR[k.v][2]} ${DIR[k.v][0]} dan om 8 uur`;return tekst1(G,k).replace(/^(\S+) /,`$1 om ${k.w?9:8} uur `)};
+const VA=(G,k)=>G.tw&&k.p!==G.o&&k.w?G.n+k.p:k.p,VB=(G,k)=>G.tw?(k.w===2?k.p:k.w?G.n+k.q:k.q):k.q,twee=k=>k.q!=null||k.w===2;
+const LAGEN=G=>{const a=[...Array(G.n).keys()];return G.tw?[a,a.map(i=>i+G.n)]:[a]};
+const begin=(G,ks)=>{const un=ks.filter(k=>!twee(k));return[...Array(G.tw?2*G.n:G.ids.length).keys()].map(i=>G.vrij.filter(c=>un.every(k=>VA(G,k)!==i||test(G,k,c))))};
 // Is dit een plek waar alleen de dader kan staan? Alleen voor zaken zonder voorwerp
 const plekDader=(G,c)=>{const{ty,x}=G.zk;return ty==='kamer'?G.kamers[G.kam[c]].t===x:ty==='op'?G.meub[c]?.k===x:naast(G,c,x)};
-const isDader=(G,p,i)=>G.o>=0?G.kam[p[i]]===G.kam[p[G.o]]:plekDader(G,p[i]);
+const isDader=(G,p,i)=>G.tw?G.kam[p[G.n+i]]===G.kam[p[G.n+G.o]]&&G.kam[p[i]]!==G.kam[p[G.n+G.o]]:G.o>=0?G.kam[p[i]]===G.kam[p[G.o]]:plekDader(G,p[i]);
 // Streept weg zoals een speler dat doet. Alles op één plek = oplosbaar zonder gokken, dus precies één oplossing.
-const streep=(G,ks,S,stop)=>{const n=G.n,o=G.o,bi=ks.filter(k=>k.q!=null);let ch=1;
+const streep=(G,ks,S,stop)=>{const n=G.n,o=G.o,bi=ks.filter(twee),LG=LAGEN(G);let ch=1;
  const zet=(i,f)=>{const r=S[i].filter(f);if(r.length<S[i].length){S[i]=r;ch=1}};
  while(ch){ch=0;
-  for(let i=0;i<n;i++)for(const fn of[R,C]){const s=new Set(S[i].map(c=>fn(G,c)));if(s.size===1){const[w]=s;for(let j=0;j<n;j++)if(j!==i)zet(j,c=>fn(G,c)!==w)}}
-  for(const fn of[R,C])for(let w=0;w<n;w++){let wie=-1,t=0;for(let i=0;i<n;i++)if(S[i].some(c=>fn(G,c)===w)){t++;wie=i}if(t===1)zet(wie,c=>fn(G,c)===w)}
-  const los=(a,b)=>R(G,a)!==R(G,b)&&C(G,a)!==C(G,b);
-  for(const k of bi){zet(k.p,a=>S[k.q].some(b=>los(a,b)&&test(G,k,a,b)));zet(k.q,b=>S[k.p].some(a=>los(a,b)&&test(G,k,a,b)))}
-  if(o>=0){const zeker=r=>{let t=0;for(let i=0;i<o;i++)if(S[i].length&&S[i].every(c=>G.kam[c]===r))t++;return t},kan=r=>S.slice(0,o).some(s=>s.some(c=>G.kam[c]===r));
+  for(const L of LG){for(const i of L)for(const fn of[R,C]){const s=new Set(S[i].map(c=>fn(G,c)));if(s.size===1){const[w]=s;for(const j of L)if(j!==i)zet(j,c=>fn(G,c)!==w)}}
+  for(const fn of[R,C])for(let w=0;w<n;w++){let wie=-1,t=0;for(const i of L)if(S[i].some(c=>fn(G,c)===w)){t++;wie=i}if(t===1)zet(wie,c=>fn(G,c)===w)}}
+  if(G.tw&&o>=0){zet(o,c=>S[n+o].includes(c));zet(n+o,c=>S[o].includes(c))}
+  const los=(a,b)=>R(G,a)!==R(G,b)&&C(G,a)!==C(G,b),vrij=()=>1;
+  for(const k of bi){const A=VA(G,k),B=VB(G,k),l=k.w===2?vrij:los;zet(A,a=>S[B].some(b=>l(a,b)&&test(G,k,a,b)));zet(B,b=>S[A].some(a=>l(a,b)&&test(G,k,a,b)))}
+  if(G.tw){}else if(o>=0){const zeker=r=>{let t=0;for(let i=0;i<o;i++)if(S[i].length&&S[i].every(c=>G.kam[c]===r))t++;return t},kan=r=>S.slice(0,o).some(s=>s.some(c=>G.kam[c]===r));
    zet(o,c=>zeker(G.kam[c])<2&&kan(G.kam[c]));
    const rs=new Set(S[o].map(c=>G.kam[c]));if(rs.size===1){const[r]=rs;if(zeker(r)===1)for(let i=0;i<o;i++)if(!S[i].every(c=>G.kam[c]===r))zet(i,c=>G.kam[c]!==r)}}
   else{const Q=c=>plekDader(G,c),vast=S.findIndex(s=>s.length&&s.every(Q)),kan=S.map((s,i)=>s.some(Q)?i:-1).filter(i=>i>=0);
@@ -450,7 +457,7 @@ const streep=(G,ks,S,stop)=>{const n=G.n,o=G.o,bi=ks.filter(k=>k.q!=null);let ch
  return S.every(s=>s.length===1)};
 const maak=(seed,zk)=>{const n=zk.lv,obj=zk.ty==='bij'?zk.x:null,np=obj?n-1:n,nodig=zk.ty==='kamer'?zk.x:THUIS[zk.x],r=rnd(seed),pick=a=>a[r()*a.length|0],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  for(let poging=0;poging<4000;poging++){
-  const fl=r()<.5,fy=r()<.5,tp=r()<.5,ty=mix(Object.keys(ROOM).filter(k=>!(ROOM[k].v>n))),G={n,np,o:obj?n-1:-1,obj,zk,kam:[],meub:{}},vorm=pick(PLAN[n]);
+  const fl=r()<.5,fy=r()<.5,tp=r()<.5,ty=mix(Object.keys(ROOM).filter(k=>!(ROOM[k].v>n))),G={n,np,o:obj?n-1:-1,obj,zk,tw:!!zk.tw,kam:[],meub:{}},vorm=pick(PLAN[n]);
   if(nodig&&ty.indexOf(nodig)>=vorm.length){const a=ty.indexOf(nodig),b=r()*vorm.length|0;[ty[a],ty[b]]=[ty[b],ty[a]]}
   G.kamers=vorm.map(([y,x,h,w],i)=>{if(fl)x=n-x-w;if(fy)y=n-y-h;if(tp)[y,x,h,w]=[x,y,w,h];return{t:ty[i],y,x,h,w}});
   G.kamers.forEach((k,i)=>{for(let y=0;y<k.h;y++)for(let x=0;x<k.w;x++)G.kam[(k.y+y)*n+k.x+x]=i});
@@ -461,21 +468,27 @@ const maak=(seed,zk)=>{const n=zk.lv,obj=zk.ty==='bij'?zk.x:null,np=obj?n-1:n,no
   G.vrij=G.kam.map((_,c)=>c).filter(c=>!G.meub[c]||ZIT[G.meub[c].k]);
   if(THUIS[zk.x]&&zk.ty!=='kamer'&&!Object.values(G.meub).some(m=>m.k===zk.x))continue;
   G.ids=[...mix(Object.keys(FAM).filter(i=>!(zk.niet||[]).includes(i)&&(i!=='bello'||zk.hond)&&mee(i,n))).slice(0,np),...(obj?[obj]:[])];
-  let sol=null;for(let t=0;t<60&&!sol;t++){const p=mix([...Array(n).keys()]),s=p.map((x,y)=>y*n+x);if(!s.every(c=>G.vrij.includes(c)))continue;const m=mix(s);if(m.slice(0,np).filter((_,i)=>isDader(G,m,i)).length===1)sol=m}
+  let sol=null;for(let t=0;t<(G.tw?400:60)&&!sol;t++){const p=mix([...Array(n).keys()]),s=p.map((x,y)=>y*n+x);if(!s.every(c=>G.vrij.includes(c)))continue;const m=mix(s);if(!G.tw){if(m.slice(0,np).filter((_,i)=>isDader(G,m,i)).length===1)sol=m;continue}
+   // om 9 uur: een nieuwe opstelling, het voorwerp blijft staan
+   const oc=m[n-1],rs=mix([...Array(n).keys()].filter(y=>y!==R(G,oc))),cs=mix([...Array(n).keys()].filter(x=>x!==C(G,oc))),m9=mix(rs.map((y,j)=>y*n+cs[j]));
+   if(!m9.every(c=>G.vrij.includes(c)))continue;const v=[...m,...m9,oc];if(v.slice(0,np).filter((_,i)=>isDader(G,v,i)).length===1&&m9.some((c,i)=>G.kam[c]===G.kam[oc]&&G.kam[m[i]]===G.kam[oc]))sol=v}
   if(!sol)continue;G.sol=sol;G.dader=sol.slice(0,np).findIndex((_,i)=>isDader(G,sol,i));
   const gew={5:{room:3,of:1,on:3,next:3,rand:1,same:2,dir:1,adj:1},6:{room:1.5,of:2,on:2,next:3,rand:1,same:3,dir:2,adj:2},7:{room:.8,of:2,on:1.5,next:3,rand:1,same:3,dir:3,adj:2}}[n]||{room:.8,of:2,on:1.5,next:3,rand:1,same:3,dir:3,adj:2.5};
-  const bak=i=>{const a=[],c=sol[i],ob=i===G.o,add=(t,v,q)=>{if(!obj&&i===G.dader&&t===({kamer:'room',op:'on',naast:'next'})[zk.ty]&&(t==='room'||v===zk.x))return;a.push({p:i,t,v,q})};if(!ob)add('room',G.kam[c]);
+  const bak=(i,w)=>{if(w===2){const a=[],b=sol[i],c=sol[n+i];if(G.kam[b]===G.kam[c])a.push({p:i,t:'same',v:0,w});for(const d in DIR){const v=DIR[d][1](G,c,b);if(v>0)a.push({p:i,t:'dir',v:d,w});if(v===1)a.push({p:i,t:'adj',v:d,w})}return a}
+   const P=w?sol.slice(n):sol,a=[],c=P[i],ob=i===G.o,add=(t,v,q)=>{if(!obj&&i===G.dader&&t===({kamer:'room',op:'on',naast:'next'})[zk.ty]&&(t==='room'||v===zk.x))return;a.push(G.tw?{p:i,t,v,q,w:w|0}:{p:i,t,v,q})};if(!ob)add('room',G.kam[c]);
    if(!ob){const b=pick(G.kamers.map((_,j)=>j).filter(j=>j!==G.kam[c]));add('of',mix([G.kam[c],b]))}
    if(G.meub[c])add('on',G.meub[c].k);for(const f of new Set(Object.values(G.meub).map(m=>m.k)))if(naast(G,c,f))add('next',f);
    for(const d in RAND)if(RAND[d][1](G,c))add('rand',d);
-   for(let q=0;q<np;q++)if(q!==i){if(!ob&&G.kam[sol[q]]===G.kam[c])add('same',0,q);for(const d in DIR){const v=DIR[d][1](G,c,sol[q]);if(v>0)add('dir',d,q);if(v===1)add('adj',d,q)}}return a};
-  const ks=[],kies=i=>{const soort={};for(const k of bak(i)){if(ks.some(x=>x.p===k.p&&(x.t===k.t||'room on'.includes(x.t)&&k.t==='of'||x.q!=null&&x.q===k.q)||k.q!=null&&x.q===k.p&&x.p===k.q))continue;(soort[k.t]??=[]).push(k)}
+   for(let q=0;q<np;q++)if(q!==i){if(!ob&&G.kam[P[q]]===G.kam[c])add('same',0,q);for(const d in DIR){const v=DIR[d][1](G,c,P[q]);if(v>0)add('dir',d,q);if(v===1)add('adj',d,q)}}return a};
+  const ks=[],kies=(i,wn)=>{const soort={};for(const k of bak(i,wn)){if(ks.some(x=>x.w===k.w&&(x.p===k.p&&(x.t===k.t||'room on'.includes(x.t)&&k.t==='of'||x.q!=null&&x.q===k.q)||k.q!=null&&x.q===k.p&&x.p===k.q)))continue;(soort[k.t]??=[]).push(k)}
    const t=Object.keys(soort);if(!t.length)return 0;let w=r()*t.reduce((s,x)=>s+gew[x],0),u=t[0];for(const x of t){w-=gew[x];if(w<=0){u=x;break}}ks.push(pick(soort[u]));return 1};
-  for(let i=0;i<np;i++)kies(i);
-  let ok=false;for(let t=0;t<n+2;t++){const S=begin(G,ks);if(streep(G,ks,S)){ok=true;break}const j=mix(S.map((s,i)=>i).filter(i=>S[i].length>1&&ks.filter(k=>k.p===i).length<(i===G.o?1:2)));if(!j.length||!kies(j[0]))break}
+  for(let i=0;i<np;i++){kies(i);if(G.tw)kies(i,1)}
+  let ok=false;for(let t=0;t<(G.tw?2*n+6:n+2);t++){const S=begin(G,ks);if(streep(G,ks,S)){ok=true;break}
+   if(G.tw){const j=mix(S.map((s,v)=>v).filter(v=>S[v].length>1&&v!==n+G.o).map(v=>[v%n,v<n?0:1]).filter(([i,w])=>ks.filter(k=>k.p===i&&(k.w===w||i===G.o)).length<(i===G.o?1:2)));if(!j.length)break;const[i,w]=j[0];if(!(i!==G.o&&r()<.3&&kies(i,2))&&!kies(i,w))break;continue}
+   const j=mix(S.map((s,i)=>i).filter(i=>S[i].length>1&&ks.filter(k=>k.p===i).length<(i===G.o?1:2)));if(!j.length||!kies(j[0]))break}
   if(!ok)continue;
   for(const k of[...ks])if(ks.filter(x=>x.p===k.p).length>1||k.p===G.o){const z=ks.filter(x=>x!==k);if(streep(G,z,begin(G,z)))ks.splice(ks.indexOf(k),1)}
-  G.ks=ks.sort((a,b)=>a.p-b.p);G.ks.forEach(k=>k.s=tekst(G,k));return G}};
+  G.ks=ks.sort((a,b)=>a.p-b.p||(a.w|0)-(b.w|0));G.ks.forEach(k=>k.s=tekst(G,k));return G}};
 /* ---------- spelstand ---------- */
 let sleutel='famdoku2',naBewaren=()=>{},opslag={};
 // De vaste zaken en plaatjes. Zaken uit pakketten komen er later bij (zie pakketten), prijzen als 'alles' tellen alleen deze.
@@ -495,10 +508,13 @@ const regel=()=>Z.ty==='bij'?`was alleen in de kamer met ${Z.n}`:Z.ty==='kamer'?
 let mt;const zeg=(t,ms=4200)=>{$('#msg').textContent=t;$('#msg').classList.remove('uit');clearTimeout(mt);teken();mt=setTimeout(()=>{$('#msg').classList.add('uit');teken()},ms)};
 const ZAADJE=id=>[...id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7);
 const laad=(z,nieuwHuis)=>{if(G&&S)stil();const o=!nieuwHuis&&opslag.st[z.id];Z={...z,seed:nieuwHuis?Math.random()*1e9|0:o?o.seed:ZAADJE(z.id)};G=maak(Z.seed,Z);boom(G.n>7);S=o?o.S:{p:Array(G.n).fill(-1),nt:G.ids.map(()=>({})),h:[],klaar:0,t:nieuwHuis?Date.now():0};
- sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=0;cam.p=cam.tp=.92;cam.z=1;cam.zx=cam.zy=0;$('#zin').hidden=$('#zuit').hidden=G.n<8;$('#plan').setAttribute('aria-pressed','false');
+ // twee tijdstippen: lp en ln per tijdstip, S.p en S.nt wijzen naar het tijdstip dat je ziet (S.nu)
+ if(G.tw){if(!S.lp){S.lp=[S.p,Array(G.n).fill(-1)];S.ln=[S.nt,G.ids.map(()=>({}))];S.nu=0}S.p=S.lp[S.nu];S.nt=S.ln[S.nu]}
+ sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=0;cam.p=cam.tp=.92;cam.z=1;cam.zx=cam.zy=0;$('#zin').hidden=$('#zuit').hidden=G.n<9;$('#plan').setAttribute('aria-pressed','false');
  $('#titel').textContent=$('#dt').textContent=Z.t;$('#doel').textContent=`Gezocht: wie als enige ${regel().replace('was alleen in','in')}${Z.ty==='bij'?' was':''}`;
  $('#ds').textContent=`${Z.s} De dader is de enige die ${regel().replace(/^was alleen in (.*)$/,'alleen in $1 was').replace(/^was (in .*)$/,'$1 was').replace(/^(zat|lag|stond) (.*)$/,'$2 $1')}.`;
  $('#doel').textContent='Gezocht: '+$('#ds').textContent.slice(Z.s.length+1).replace('De dader is de enige die ','wie als enige ').replace('wie als enige alleen in','wie alleen in').replace(/\.$/,'');
+ if(G.tw){$('#doel').textContent=`Gezocht: wie om 9 uur in de kamer met ${Z.n} was, en om 8 uur nog niet`;$('#ds').textContent=`${Z.s} De dader is de enige die om 9 uur in de kamer met ${Z.n} was en om 8 uur nog niet.`}
  $('#home').hidden=true;if(/^#zaak-/.test(location.hash))history.replaceState(null,'','#zaak-'+Z.id);ui();$('#dossier').scrollTop=0;$('#msg').classList.add('uit');bewaar();teken()};
 // Gesprekken: twee ballonnen tegelijk, de rest wacht netjes op zijn beurt
 let wacht=[],actief=performance.now(),idle=0;const balk=[...document.querySelectorAll('.bel')].map(el=>({el,rij:[],i:-1,tm:0}));
@@ -518,7 +534,7 @@ const huls=(b,w,h,tx,px,py,on)=>{const sv=b.el.querySelector('svg'),k=[w,h,tx,px
  const q=Math.min(h/2,30),u=5,y=on?0:h,v=on?-1:1,l=py-y,m=Math.min(Math.abs(l),70)*v,ex=tx+(px-tx)*.9,dk=b.dk;
  const st=dk?'':on?`L${tx-9} ${-u+1}Q${tx-5} ${m*.5} ${ex} ${m}Q${tx+7} ${m*.45} ${tx+11} ${-u+1}`:`L${tx+11} ${h+u-1}Q${tx+7} ${h+m*.45} ${ex} ${h+m}Q${tx-5} ${h+m*.5} ${tx-9} ${h+u-1}`;
  sv.innerHTML=`<path d="M0 ${h/2}C0 ${q*.35} ${q*.6} ${-u+1} ${q+6} ${-u+1}${on?st:''}L${w-q-6} ${-u+1}C${w-q*.6} ${-u+1} ${w} ${q*.35} ${w} ${h/2}C${w} ${h-q*.35} ${w-q*.6} ${h+u-1} ${w-q-6} ${h+u-1}${on?'':st}L${q+6} ${h+u-1}C${q*.6} ${h+u-1} 0 ${h-q*.35} 0 ${h/2}Z"/>`+(dk?`<circle cx="${tx}" cy="${y+v*11}" r="5"/><circle cx="${(tx+ex)/2}" cy="${y+v*20}" r="3"/>`:'')};
-const zetBallonnen=()=>{const vak=[],m=$('#msg');if(!m.classList.contains('uit'))vak.push([m.offsetLeft-m.offsetWidth/2,m.offsetTop,m.offsetWidth,m.offsetHeight]);
+const zetBallonnen=()=>{const vak=[],m=$('#msg');if(!m.classList.contains('uit'))vak.push([m.offsetLeft-m.offsetWidth/2,m.offsetTop,m.offsetWidth,m.offsetHeight]);const tj=$('#tijd');if(!tj.hidden)vak.push([tj.offsetLeft-tj.offsetWidth/2,tj.offsetTop,tj.offsetWidth,tj.offsetHeight]);
  const L=balk.filter(b=>b.i>=0&&S.p[b.i]>=0).map(b=>{const c=S.p[b.i],h=FAM[G.ids[b.i]]?.h||.6,z=ZIT[G.meub[c]?.k]?.[2]||0,q=voetpunt(c,z,h*.75),cp=Math.cos(PV());return{b,x:q[0],top:q[1]-(.5*h*cp+.48)*sc,voet:q[1]+.3*sc}});
  // de figuren die praten blijven zelf ook zichtbaar
  const kop=L.map(o=>[o.x-.28*sc,o.top,.56*sc,o.voet-o.top]);
@@ -529,7 +545,7 @@ const zetBallonnen=()=>{const vak=[],m=$('#msg');if(!m.classList.contains('uit')
   if(best==null)best=Math.max(4,boven);vak.push([x,best,w,h]);
   const on=best>o.top,tx=Math.max(30,Math.min(w-30,o.x-x));e.style.translate=`${x}px ${best}px`;e.style.transformOrigin=`${tx}px ${on?0:h}px`;huls(o.b,w,h,tx,o.x-x,(on?best-o.voet>30?best-20:o.voet:o.top-best-h>30?best+h+20:o.top+3)-best,on)})};
 const bij=c=>S.p.map((d,j)=>d>=0&&j!==G.o&&G.kam[d]===G.kam[c]?j:-1).filter(j=>j>=0);
-const alleen=i=>i<G.np&&S.p[i]>=0&&(G.o<0||S.p[G.o]>=0)&&isDader(G,S.p,i)&&S.p.slice(0,G.np).filter((c,j)=>c>=0&&isDader(G,S.p,j)).length===1;
+const alleen=i=>{if(G.tw){const v=VP(),n=G.n,ok=j=>v[j]>=0&&v[n+j]>=0&&v[n+G.o]>=0&&isDader(G,v,j);return i<G.np&&ok(i)&&v.slice(0,G.np).filter((_,j)=>ok(j)).length===1}return i<G.np&&S.p[i]>=0&&(G.o<0||S.p[G.o]>=0)&&isDader(G,S.p,i)&&S.p.slice(0,G.np).filter((c,j)=>c>=0&&isDader(G,S.p,j)).length===1};
 const zenuw=()=>kies1(ZENUW.filter(z=>G.o>=0||!z.includes('{o}')));
 const vul=(t,i,j)=>{const v=t.replace('{o}',ding()).replace('{q}',j!=null?roep(G.ids[i],G.ids[j]):'');return v[0].toUpperCase()+v.slice(1)};
 const reactie=i=>{const c=S.p[i],kt=G.kamers[G.kam[c]].t,id=G.ids[i],l=[],a=bij(c).filter(j=>j!==i);
@@ -542,29 +558,34 @@ const verhaal=()=>{const o=[];G.kamers.forEach((k,r)=>{const m=bij(G.kam.indexOf
  for(const i of m){const f=G.meub[S.p[i]]?.k;if(f)z+=` ${Naam(i)} ${ZIT[f][0]}.`}
  if(t&&m.length)z+=m.length===1?` En daar stond ook ${ding()}. Hm.`:` Daar stond ook ${ding()}.`;o.push(z)});
  return o.join(' ')||'Het huis is nog leeg. Zet iemand neer en het verhaal begint.'};
-const snap=()=>{S.t=Date.now();S.h.push(JSON.stringify([S.p,S.nt]));if(S.h.length>60)S.h.shift()};
-const botst=(i,c)=>{if(!G.vrij.includes(c))return`Dit is een ${G.meub[c].k}. Hier kan niemand staan.`;for(let j=0;j<G.n;j++)if(j!==i&&S.p[j]>=0){if(R(G,S.p[j])===R(G,c))return`${Naam(j)} staat al in deze rij.`;if(C(G,S.p[j])===C(G,c))return`${Naam(j)} staat al in deze kolom.`}return''};
-const plaats=(i,c)=>{const b=c>=0&&botst(i,c);if(b){klink.fout();zeg(b);schud={c,t:performance.now()};teken();return}if(S.p[i]===c)return;snap();$('#msg').classList.add('uit');S.p[i]=c;fout=[];hintStap=null;if(c>=0){anim[i]=performance.now();zwaai[i]=anim[i];navigator.vibrate?.(12);klink.zet(G.ids[i])}else klink.weg();
- if(S.p.every(x=>x>=0))keur();else{if(c>=0){for(let d=1;d<=G.n;d++){const j=(i+d)%G.n;if(S.p[j]<0){sel=j;break}}}else sel=i}ui();bewaar();if(c>=0)praat(reactie(i).slice(0,S.klaar?1:2));else stilVan(i)};
-const keur=()=>{fout=G.ks.filter(k=>!test(G,k,S.p[k.p],k.q!=null?S.p[k.q]:0));const t=S.p.slice(0,G.np).filter((_,i)=>isDader(G,S.p,i)).length;
+const VP=()=>G.tw?[...S.lp[0],...S.lp[1]]:S.p;// alle plekken, bij twee tijdstippen eerst 8 uur en dan 9 uur
+const koppel=()=>{S.p=S.lp[S.nu];S.nt=S.ln[S.nu]};
+const wissel=w=>{if(!G.tw||S.nu===w)return;stil();S.nu=w;koppel();fout=fout.filter(()=>0);hintStap=hintStap&&hintStap.w===w?hintStap:null;sel=S.p.indexOf(-1);if(sel<0)sel=0;ui();bewaar()};
+const snap=()=>{S.t=Date.now();S.h.push(JSON.stringify(G.tw?[S.lp,S.ln,S.nu]:[S.p,S.nt]));if(S.h.length>60)S.h.shift()};
+const botst=(i,c)=>{if(!G.vrij.includes(c))return`Dit is een ${G.meub[c].k}. Hier kan niemand staan.`;if(G.tw&&i===G.o){const a=S.lp[1-S.nu];for(let j=0;j<G.n;j++)if(j!==i&&a[j]>=0&&(R(G,a[j])===R(G,c)||C(G,a[j])===C(G,c)))return`Om ${S.nu?8:9} uur staat ${naam(j)} al in deze ${R(G,a[j])===R(G,c)?'rij':'kolom'}. ${hoofd(Z.n)} staat er beide keren.`}for(let j=0;j<G.n;j++)if(j!==i&&S.p[j]>=0){if(R(G,S.p[j])===R(G,c))return`${Naam(j)} staat al in deze rij.`;if(C(G,S.p[j])===C(G,c))return`${Naam(j)} staat al in deze kolom.`}return''};
+const plaats=(i,c)=>{const b=c>=0&&botst(i,c);if(b){klink.fout();zeg(b);schud={c,t:performance.now()};teken();return}if(S.p[i]===c)return;snap();$('#msg').classList.add('uit');S.p[i]=c;if(G.tw&&i===G.o)S.lp[1-S.nu][i]=c;fout=[];hintStap=null;if(c>=0){anim[i]=performance.now();zwaai[i]=anim[i];navigator.vibrate?.(12);klink.zet(G.ids[i])}else klink.weg();
+ if(G.tw&&S.p.every(x=>x>=0)&&S.lp[1-S.nu].some(x=>x<0)){const w=1-S.nu;ui();bewaar();praat(reactie(i).slice(0,1));setTimeout(()=>{if(S.nu!==w){wissel(w);zeg(`Om ${S.nu?8:9} uur heeft iedereen een plek. Nu om ${S.nu?9:8} uur.`,5000)}},900);return}
+ if(VP().every(x=>x>=0))keur();else{if(c>=0){for(let d=1;d<=G.n;d++){const j=(i+d)%G.n;if(S.p[j]<0){sel=j;break}}}else sel=i}ui();bewaar();if(c>=0)praat(reactie(i).slice(0,S.klaar?1:2));else stilVan(i)};
+const keur=()=>{const v=VP();fout=G.ks.filter(k=>!test(G,k,v[VA(G,k)],twee(k)?v[VB(G,k)]:0));const t=v.slice(0,G.np).filter((_,i)=>isDader(G,v,i)).length;
  if(fout.length)zeg(`Iedereen heeft een plek, maar ${fout.length===1?'één aanwijzing klopt':fout.length+' aanwijzingen kloppen'} nog niet.`,7000),sel=fout[0].p;
  else if(t!==1)zeg('Bijna. Er moet precies één dader overblijven.',7000);else S.klaar=1,klink.klaar(),zeg('Alles klopt. Nu de dader nog.',6000)};
 const tik=c=>{if(S.klaar)return;const j=S.p.indexOf(c);if(j>=0){sel=j;klink.tik(G.ids[j]);ui();if(FAM[G.ids[j]]){zwaai[j]=performance.now();praat([{i:j,t:alleen(j)&&Math.random()<.5?vul(zenuw(),j):kies1(KAR[G.ids[j]].denk),dk:1}])}else praat(reactie(j));return}
  if(sel<0)return zeg('Kies eerst een figuur hierboven.',2600);if(mode==='zet')return plaats(sel,c);if(!G.vrij.includes(c))return zeg(botst(sel,c));if(S.p[sel]>=0)return zeg(`${Naam(sel)} heeft al een plek.`);snap();const nt=S.nt[sel];nt[c]===mode?delete nt[c]:nt[c]=mode;ui();bewaar()};
-const hint=()=>{if(S.klaar)return;S.hi=1;const mis=S.p.findIndex((c,i)=>c>=0&&c!==G.sol[i]);if(mis>=0){sel=mis;ui();return zeg(`${Naam(mis)} staat nog niet goed.`)}
- if(hintStap!=null&&S.p[hintStap.i]<0){sel=hintStap.i;hintStap.toon=1;ui();return zeg('Kijk naar de oplichtende tegel.')}
- const K=begin(G,G.ks);S.p.forEach((c,i)=>{if(c>=0)K[i]=[c]});let i=-1;streep(G,G.ks,K,s=>(i=s.findIndex((x,j)=>x.length===1&&S.p[j]<0))>=0);if(i<0)i=S.p.indexOf(-1);
- if(i<0)return;hintStap={i};sel=i;ui();zeg(`Voor ${naam(i)} blijft er nu maar één tegel over. Tik nog eens voor de plek.`,6000)};
+const hint=()=>{if(S.klaar)return;S.hi=1;const v=VP(),n=G.n,ui2=x=>{const w=G.tw&&x>=n?1:0;wissel(w);return[x%n,w]},wt=w=>G.tw?` om ${w?9:8} uur`:'';
+ const mis=v.findIndex((c,i)=>c>=0&&c!==G.sol[i]);if(mis>=0){const[i,w]=ui2(mis);sel=i;ui();return zeg(`${Naam(i)} staat${wt(w)} nog niet goed.`)}
+ if(hintStap!=null&&(G.tw?S.lp[hintStap.w]:S.p)[hintStap.i]<0){wissel(hintStap.w);sel=hintStap.i;hintStap.toon=1;ui();return zeg('Kijk naar de oplichtende tegel.')}
+ const K=begin(G,G.ks);v.forEach((c,i)=>{if(c>=0)K[i]=[c]});let x=-1;streep(G,G.ks,K,s=>(x=s.findIndex((q,j)=>q.length===1&&v[j]<0))>=0);if(x<0)x=v.indexOf(-1);
+ if(x<0)return;const[i,w]=ui2(x);hintStap={i,w,c:G.sol[x]};sel=i;ui();zeg(`Voor ${naam(i)}${wt(w)} blijft er nu maar één tegel over. Tik nog eens voor de plek.`,6000)};
 const wijs=i=>{const id=G.ids[i];if(i===G.dader){S.klaar=2;opslag.op[Z.id]=(opslag.op[Z.id]||0)+1;S.t=Date.now();noteer(Z.id,S,S.t);rangNa=1;(opslag.wie??={})[id]=1;bewaar();ui();klink.feest();prijzen();const t=performance.now();G.ids.forEach((_,j)=>zwaai[j]=t+j*90);stil();praat([{i,t:FAM[id].dog?'Woef?':'Goed dan. Ik was het.'}]);return}
  const k=ROOM[G.kamers[G.kam[S.p[i]]].t].n,a=bij(S.p[i]).filter(j=>j!==i);S.mis=1;klink.fout();zeg(`${Naam(i)} heeft een alibi.`,2500);stil();praat([{i,t:FAM[id].dog?`Grr. Ik was in ${k}. Ruik maar.`:a.length?`Ik? Ik was in ${k}. Vraag maar aan ${roep(id,G.ids[a[0]])}!`:G.o>=0?`Ik was in ${k}. Alleen, ja. Maar zonder ${kaal()}!`:`Ik was in ${k}. Helemaal alleen, en helemaal onschuldig!`}])};
 const hoofd=s=>s[0].toUpperCase()+s.slice(1);
-const clueHTML=i=>{const l=G.ks.filter(k=>k.p===i).map(k=>k.s);if(i===G.o)l.push((FAM[G.ids[i]]?'was':'stond')+' in een kamer met precies één ander: de dader');return`<b>${Naam(i)}</b> ${l.join(', en ')}.`};
+const clueHTML=i=>{const l=G.ks.filter(k=>k.p===i).map(k=>k.s);if(i===G.o)l.push(G.tw?(FAM[G.ids[i]]?'was':'stond')+' om 8 uur en om 9 uur op dezelfde plek':(FAM[G.ids[i]]?'was':'stond')+' in een kamer met precies één ander: de dader');return`<b>${Naam(i)}</b> ${l.join(', en ')}.`};
 const ui=()=>{const ch=$('#chips'),intro=!S.klaar&&!S.start&&!S.p.some(c=>c>=0)&&!S.h.length;if(ch.dataset.k!==Z.k+Z.seed){ch.dataset.k=Z.k+Z.seed;ch.innerHTML=G.ids.map((id,i)=>`<button type="button" data-i="${i}"><canvas width="150" height="150"></canvas>${FAM[id]?FAM[id].n:hoofd(id)}</button>`).join('');
   [...ch.children].forEach((b,i)=>{const x=b.firstChild.getContext('2d'),id=G.ids[i],dog=FAM[id]?.dog,s=FAM[id]?dog?190:150/FAM[id].h**.5:PLAAT[id]?190:210;pop(x,75,FAM[id]?dog?132:136:118,s,.92,id)})}
  [...ch.children].forEach((b,i)=>{b.classList.toggle('klaar',S.p[i]>=0);b.setAttribute('aria-pressed',i===sel&&!S.klaar)});
  ch.children[sel]?.scrollIntoView({block:'nearest',inline:'nearest'});
- const mk=[...new Set(G.ks.filter(k=>k.p===sel&&(k.t==='next'||k.t==='on')).map(k=>k.v))];$('#clue').innerHTML=sel<0?'<p>Tik op een figuur hierboven om zijn aanwijzing te zien.</p>':mk.map(k=>`<figure><canvas width="192" height="192" data-m="${k}"></canvas><figcaption>${k}</figcaption></figure>`).join('')+`${KAR[G.ids[sel]]&&sel!==G.o&&G.ks.filter(k=>k.p===sel).length<2?`<small>${Naam(sel)}, ${KAR[G.ids[sel]].rol}</small>`:''}<p>${clueHTML(sel)}</p>`;$('#clue').classList.toggle('twee',mk.length>1);{const c=$('#clue');c.classList.remove('vol');if(c.scrollHeight>c.clientHeight+1)c.classList.add('vol')}document.querySelectorAll('#clue canvas').forEach(c=>icoon(c,c.dataset.m));$('#clue').hidden=$('#tools').hidden=ch.hidden=!!S.klaar||intro;$('#slot').hidden=!S.klaar&&!intro;$('#verh p').textContent=verhaal();actief=performance.now();
- if(intro){$('#slot').innerHTML=`<canvas class="prop" width="216" height="216"></canvas><h2>${Z.t}</h2><p>${Z.s}</p><p>Geef iedereen een plek: één per rij, één per kolom. <b>${Z.v}</b></p><div id="wie"><button type="button" id="start">Begin het onderzoek</button></div>`;prop($('#slot canvas'),Z.id)}
+ const mk=[...new Set(G.ks.filter(k=>k.p===sel&&(k.t==='next'||k.t==='on')).map(k=>k.v))];$('#clue').innerHTML=sel<0?'<p>Tik op een figuur hierboven om zijn aanwijzing te zien.</p>':mk.map(k=>`<figure><canvas width="192" height="192" data-m="${k}"></canvas><figcaption>${k}</figcaption></figure>`).join('')+`${KAR[G.ids[sel]]&&sel!==G.o&&G.ks.filter(k=>k.p===sel).length<2?`<small>${Naam(sel)}, ${KAR[G.ids[sel]].rol}</small>`:''}<p>${clueHTML(sel)}</p>`;$('#clue').classList.toggle('twee',mk.length>1);{const c=$('#clue');c.classList.remove('vol');if(c.scrollHeight>c.clientHeight+1)c.classList.add('vol')}document.querySelectorAll('#clue canvas').forEach(c=>icoon(c,c.dataset.m));$('#clue').hidden=$('#tools').hidden=ch.hidden=!!S.klaar||intro;$('#slot').hidden=!S.klaar&&!intro;$('#verh p').textContent=(G.tw?`Om ${S.nu?9:8} uur. `:'')+verhaal();$('#tijd').hidden=!G.tw;document.querySelectorAll('#tijd button').forEach(b=>b.setAttribute('aria-pressed',G.tw&&+b.dataset.t===S.nu));actief=performance.now();
+ if(intro){$('#slot').innerHTML=`<canvas class="prop" width="216" height="216"></canvas><h2>${Z.t}</h2><p>${Z.s}</p><p>${G.tw?'Geef iedereen twee plekken: één om 8 uur en één om 9 uur. Per tijdstip één per rij en één per kolom.':'Geef iedereen een plek: één per rij, één per kolom.'} <b>${Z.v}</b></p><div id="wie"><button type="button" id="start">Begin het onderzoek</button></div>`;prop($('#slot canvas'),Z.id)}
  if(S.klaar===1){$('#slot').innerHTML=`<h2>${Z.v}</h2><p>${$('#doel').textContent}.</p><div id="wie">${G.ids.slice(0,G.np).map((id,i)=>`<button type="button" data-w="${i}">${FAM[id].n}</button>`).join('')}</div>`}
  if(S.klaar===2){const id=G.ids[G.dader],d=FAM[id],b=SCHULD[Z.id]?.[id];S.bk??=d.dog?Z.hond:b||kies1(BEKEN[id])+' '+Z.b;$('#slot').innerHTML=`<h2>Het was ${d.n}</h2><p>${d.dog?`<b>${S.bk}</b>`:`<q>${S.bk}</q>`}</p><p>${Z.e}</p><div id="wie"><button type="button" id="volg">Volgende zaak</button><button type="button" id="nog">Zelfde zaak, ander huis</button><button type="button" id="alz">Alle zaken</button></div>`}
  $('#alle').innerHTML=G.ids.map((_,i)=>`<li${fout.some(k=>k.p===i)?' class="fout"':''}>${clueHTML(i)}</li>`).join('');
@@ -715,12 +736,12 @@ const beeld=now=>{raf=0;if(!W||!G)return;let nog=0;const rust=matchMedia('(prefe
  for(let c=0;c<n*n;c++){const k=G.kamers[G.kam[c]],sv=spoor('kamer',k.t);if(sv)sv.teken(vloerHulp(c,k.w>k.h),i=>hs(c,i))}
  const dk=G.kam[S.p[G.dader]],act=drag?drag.i:sel,vast=S.p.map((c,j)=>j===act?-1:c).filter(c=>c>=0);
  // vakjes die passen bij de aanwijzingen van wie je kiest (alleen die over één persoon: kamer, meubel, rand)
- if(!S.klaar&&act>=0&&(S.p[act]<0||drag)){const ks=G.ks.filter(k=>k.p===act&&k.q==null);if(ks.length)for(const c of G.vrij)if(ks.every(k=>test(G,k,c))){tegel(c,'rgba(255,216,70,.7)',.07);const x=C(G,c),y=R(G,c);X.beginPath();[P(x+.07,y+.07),P(x+.93,y+.07),P(x+.93,y+.93),P(x+.07,y+.93)].forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.strokeStyle='#e0a100';X.lineWidth=Math.max(2,sc*.04);X.stroke()}}
+ if(!S.klaar&&act>=0&&(S.p[act]<0||drag)){const ks=G.ks.filter(k=>k.p===act&&!twee(k)&&(!G.tw||act===G.o||k.w===S.nu));if(ks.length)for(const c of G.vrij)if(ks.every(k=>test(G,k,c))){tegel(c,'rgba(255,216,70,.7)',.07);const x=C(G,c),y=R(G,c);X.beginPath();[P(x+.07,y+.07),P(x+.93,y+.07),P(x+.93,y+.93),P(x+.07,y+.93)].forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.strokeStyle='#e0a100';X.lineWidth=Math.max(2,sc*.04);X.stroke()}}
  for(let c=0;c<n*n;c++){if(S.klaar===2){if(G.kam[c]!==dk)tegel(c,'rgba(45,5,25,.6)')}
   else if(!S.klaar&&(S.p[act]<0||drag)&&vast.some(d=>R(G,d)===R(G,c)||C(G,d)===C(G,c)))tegel(c,'rgba(60,8,32,.3)')}
  if(drag&&drag.c>=0){const bad=botst(drag.i,drag.c);for(let c=0;c<n*n;c++)if(c!==drag.c&&(R(G,c)===R(G,drag.c)||C(G,c)===C(G,drag.c)))tegel(c,'rgba(255,255,255,.35)');tegel(drag.c,bad?'#e2253f':'#ffd02e',.05)}
  if(!drag&&!S.klaar&&S.p[sel]>=0)tegel(S.p[sel],'#ffd02e',.05);
- if(hintStap?.toon&&S.p[hintStap.i]<0)tegel(G.sol[hintStap.i],'#ffd02e',.05);
+ if(hintStap?.toon&&S.p[hintStap.i]<0&&(!G.tw||hintStap.w===S.nu))tegel(hintStap.c,'#ffd02e',.05);
  if(schud){if(now-schud.t<450){tegel(schud.c,'rgba(226,37,63,.75)',.05);nog=1}else schud=null}
  if(cursor>=0&&document.activeElement===cv){const x=C(G,cursor),y=R(G,cursor);X.beginPath();[P(x+.06,y+.06),P(x+.94,y+.06),P(x+.94,y+.94),P(x+.06,y+.94)].forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.strokeStyle='#430b22';X.lineWidth=3;X.stroke()}
  // alles wat staat, van achter naar voren
@@ -789,11 +810,12 @@ const los=e=>{if(!pt||e.pointerId!==pt.id)return;const q=pt;pt=null;if(drag){con
 addEventListener('pointerup',los);addEventListener('pointercancel',los);
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()-slik<300)return;const i=+b.dataset.i;sel=sel===i?-1:i;if(sel>=0)klink.tik(G.ids[sel]);ui()};
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;ui();zeg({zet:'Tik op een tegel om iemand neer te zetten.',m:'Tik op tegels waar deze figuur misschien staat.',x:'Streep tegels weg voor deze figuur.'}[mode],2600)};
+$('#tijd').onclick=e=>{const b=e.target.closest('button');if(b)wissel(+b.dataset.t)};
 $('#plan').onclick=()=>{const top=cam.tp<1.5;cam.tp=top?Math.PI/2:.92;cam.ty=0;$('#plan').setAttribute('aria-pressed',top);teken()};
-$('#undo').onclick=()=>{stil();const h=S.h.pop();if(!h)return zeg('Er is niets om terug te draaien.',2000);[S.p,S.nt]=JSON.parse(h);fout=[];hintStap=null;ui();bewaar()};
+$('#undo').onclick=()=>{stil();const h=S.h.pop();if(!h)return zeg('Er is niets om terug te draaien.',2000);if(G.tw){[S.lp,S.ln,S.nu]=JSON.parse(h);koppel()}else[S.p,S.nt]=JSON.parse(h);fout=[];hintStap=null;ui();bewaar()};
 $('#hint').onclick=hint;
-$('#wis').onclick=()=>{stil();if(!S.p.some(c=>c>=0)&&!S.nt.some(o=>Object.keys(o).length))return;snap();S.p.fill(-1);S.nt=S.nt.map(()=>({}));fout=[];hintStap=null;sel=0;ui();bewaar();zeg('Het huis is leeg. Met de pijl terug haal je alles weer op.')};
-$('#slot').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)return wijs(+b.dataset.w);if(b.id==='start'){if(sel<0)sel=Math.max(0,S.p.indexOf(-1));S.start=1;S.t=Date.now();ui();bewaar();return zeg(`Sleep ${naam(sel)} het huis in, of tik op een tegel.${G.n>7?' Met + en − zoom je in, of knijp met twee vingers.':''}`,G.n>7?7000:5000)}
+$('#wis').onclick=()=>{stil();if(!VP().some(c=>c>=0)&&!(G.tw?S.ln.flat():S.nt).some(o=>Object.keys(o).length))return;snap();if(G.tw){S.lp.forEach(a=>a.fill(-1));S.ln=S.ln.map(l=>l.map(()=>({})));koppel()}else{S.p.fill(-1);S.nt=S.nt.map(()=>({}))}fout=[];hintStap=null;sel=0;ui();bewaar();zeg('Het huis is leeg. Met de pijl terug haal je alles weer op.')};
+$('#slot').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)return wijs(+b.dataset.w);if(b.id==='start'){if(sel<0)sel=Math.max(0,S.p.indexOf(-1));S.start=1;S.t=Date.now();ui();bewaar();return zeg(`Sleep ${naam(sel)} het huis in, of tik op een tegel.${G.n>8?' Met + en − zoom je in, of knijp met twee vingers.':''}${G.tw?' Wissel onderaan tussen 8 uur en 9 uur.':''}`,G.n>7?7000:5000)}
  if(b.id==='nog'){laad(zaakVan(Z.id),1);return}if(b.id==='alz')return thuis();
  const l=ZAAK.filter(z=>NIV(z.lv)===NIV(Z.lv)),k=l.findIndex(z=>z.id===Z.id),rest=[...l.slice(k+1),...l.slice(0,k)],v=rest.find(z=>!opslag.op[z.id]);if(v)laad(v);else thuis()};
 const zaakVan=id=>ZAAK.find(z=>z.id===id);
@@ -855,7 +877,7 @@ const kaarten=()=>{$('#nivo').innerHTML=[5,6,7,8].map(n=>{const l=ZAAK.filter(z=
  return`<button type="button" data-lv="${n}" aria-expanded="false" aria-controls="lijst"><span class="x" aria-hidden="true">×</span><canvas width="168" height="168" aria-hidden="true"></canvas><b>${LVN[n][0]}</b><span class="mt">${LVN[n][1]}</span><span class="bar"><i style="width:${o*100/l.length}%"></i></span><small>${o} van ${l.length} opgelost</small>${x.length?`<small class="pkn">+ pakket: ${x.filter(z=>opslag.op[z.id]).length} van ${x.length}</small>`:''}${b?`<small class="bz">${b} bezig</small>`:''}</button>`}).join('');
  document.querySelectorAll('#nivo canvas').forEach((c,i)=>rooster(c,i+5))};
 const zetNivo=()=>{const N=$('#nivo');N.classList.toggle('open',!!lvOpen);for(const b of N.children){const d=+b.dataset.lv===lvOpen;b.setAttribute('aria-expanded',d);b.hidden=!!lvOpen&&!d;b.classList.remove('weg');b.removeAttribute('style');b.removeAttribute('aria-hidden')}};
-const zaken=()=>{$('#lijst').innerHTML=ZAAK.filter(z=>NIV(z.lv)===lvOpen).map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span>${z.pk?'<em class="pkm">Uit je pakket</em>':''}<b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('')+pkKaarten(lvOpen);
+const zaken=()=>{$('#lijst').innerHTML=ZAAK.filter(z=>NIV(z.lv)===lvOpen).map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?(o.lp?o.lp.flat():o.p).filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span>${z.pk?'<em class="pkm">Uit je pakket</em>':''}<b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.tw?2*z.lv:z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('')+pkKaarten(lvOpen);
  document.querySelectorAll('#lijst button').forEach(b=>b.dataset.pk?pkPlaatje(b.firstChild):prop(b.firstChild,b.dataset.z))};
 const stopNivo=()=>{lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);zetNivo();if(!lvOpen&&$('#lijst').firstChild)zaken()};
 const kiesNivo=n=>{stopNivo();if(!n&&!lvOpen)return;const N=$('#nivo'),B=[...N.children],plek=B.map(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]),oud=lvOpen,rust=rustig();
@@ -920,7 +942,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?lo
 const wachtOp=(soort,k,v)=>{if(!/^[a-z]{2,30}$/.test(k)||!v)return;const w=opslag.wacht??={},l=w[soort]??={};if(!(k in l)&&Object.keys(l).length>=300)return;
  if(soort==='op')l[k]=Math.max(+l[k]||0,+v||0);else if(typeof v==='object'&&!Array.isArray(v)&&(soort!=='st'||v.S&&typeof v.S==='object'&&(!l[k]||(v.S.t||0)>(l[k].S?.t||0))))l[k]=v};
 const voegSamen=d=>{if(!d||typeof d!=='object')return;for(const[k,v]of Object.entries(d.op||{}))if(zaakVan(k))opslag.op[k]=Math.max(opslag.op[k]||0,+v||0);else wachtOp('op',k,v);for(const n of['prijs','wie'])if(d[n])opslag[n]={...d[n],...opslag[n]};opslag.lv??=d.lv;
-  for(const[k,v]of Object.entries(d.st||{})){const z=zaakVan(k),s=v?.S;if(!z){wachtOp('st',k,v);continue}if(!s||!Array.isArray(s.p)||s.p.length!==z.lv||!Array.isArray(s.nt)||!Number.isInteger(v.seed)||!s.p.every(c=>Number.isInteger(c)&&c>=-1&&c<z.lv**2))continue;if(S&&Z?.id===k&&$('#home').hidden)continue;const e=opslag.st[k];if(!e||(s.t||0)>(e.S.t||0))opslag.st[k]={seed:v.seed,S:{...s,h:[]}}}
+  for(const[k,v]of Object.entries(d.st||{})){const z=zaakVan(k),s=v?.S;if(!z){wachtOp('st',k,v);continue}if(!s||!Array.isArray(s.p)||s.p.length!==z.lv||!Array.isArray(s.nt)||!Number.isInteger(v.seed)||!s.p.every(c=>Number.isInteger(c)&&c>=-1&&c<z.lv**2))continue;if(z.tw&&!(Array.isArray(s.lp)&&s.lp.length===2&&s.lp.every(a=>Array.isArray(a)&&a.length===z.lv&&a.every(c=>Number.isInteger(c)&&c>=-1&&c<z.lv**2))&&Array.isArray(s.ln)&&s.ln.length===2&&(s.nu===0||s.nu===1)))continue;if(S&&Z?.id===k&&$('#home').hidden)continue;const e=opslag.st[k];if(!e||(s.t||0)>(e.S.t||0))opslag.st[k]={seed:v.seed,S:{...s,h:[]}}}
  const heel=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m;opslag.uit??={};opslag.dagen??={};
  if(d.uit&&typeof d.uit==='object')for(const[k,v]of Object.entries(d.uit)){if(!zaakVan(k)){wachtOp('uit',k,v);continue}if(!v||typeof v!=='object')continue;const e=opslag.uit[k],a=heel(v.t,1e7)?v.t:0,z=heel(v.z,1)?v.z:0,r=heel(v.r,1)?v.r:0;if(!e){if(a||z||r)opslag.uit[k]={t:a,z,r};continue}opslag.uit[k]={t:a&&e.t>0?Math.min(a,e.t):a||(e.t>0?e.t:0),z:e.z||z?1:0,r:e.r||r?1:0}}
  if(d.dagen&&typeof d.dagen==='object'&&!Array.isArray(d.dagen))for(const k of Object.keys(d.dagen))if(/^\d{4}-\d\d-\d\d$/.test(k))opslag.dagen[k]=1;
@@ -1000,6 +1022,6 @@ $('#fbvorm').onsubmit=async e=>{e.preventDefault();const x=$('#fbtekst').value.t
  catch(err){if(err.code===401){fbDicht();return poort('in','Log opnieuw in om verder te spelen.')}fouts('#fbvorm',err.fout||'Dat lukte niet. Probeer het zo nog eens.');$('#fbstuur').disabled=false}};
 const start=()=>{const w=ls('huisdoku:wie');appKaart();prijzen(1);if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>opslag);hot?.ready?hot.ready(start):start(hot?.data??{});
-window.huisdoku={SPOOR,beeld,pop,opslag:()=>opslag,ZAAK,BASIS,maak,test,isDader,laad,voegSamen,pakket,pk:()=>PK,pkHaal,get G(){return G},get S(){return S},P,cam};
+window.huisdoku={SPOOR,beeld,pop,opslag:()=>opslag,ZAAK,BASIS,maak,test,isDader,VA,VB,laad,voegSamen,pakket,pk:()=>PK,pkHaal,get G(){return G},get S(){return S},P,cam};
 }
 </script></body></html>

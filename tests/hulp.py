@@ -34,12 +34,14 @@ class Server:
 # Telt los van de oplosser van het spel zelf alle mogelijke opstellingen (brute kracht). Zonder lijst: alle zaken in het spel.
 UNIEK = """(zs)=>{const f=huisdoku,fout=[];
 // telt alle oplossingen; wie de minste plekken over heeft, komt eerst aan de beurt
-const tel=G=>{let t=0;const n=G.n,p=Array(n).fill(-1),rij=new Set(),kol=new Set();
- const dom=G.ids.map((_,i)=>G.vrij.filter(c=>G.ks.every(k=>k.p!==i||k.q!=null||f.test(G,k,c,0))));
- const volg=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length),bi=G.ks.filter(k=>k.q!=null);
- const go=d=>{if(t>1)return;if(d===n){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}const i=volg[d];
-  for(const c of dom[i]){const r=c/n|0,k=c%n;if(rij.has(r)||kol.has(k))continue;p[i]=c;
-   if(bi.every(x=>(x.p!==i&&x.q!==i)||p[x.p]<0||p[x.q]<0||f.test(G,x,p[x.p],p[x.q]))){rij.add(r);kol.add(k);go(d+1);rij.delete(r);kol.delete(k)}p[i]=-1}};go(0);return t};
+const tel=G=>{let t=0;const n=G.n,N=G.tw?2*n:n,p=Array(N).fill(-1),laag=v=>v>=n?1:0,rij=[new Set(),new Set()],kol=[new Set(),new Set()];
+ // bij twee tijdstippen: figuur i om 8 uur, n+i om 9 uur; het voorwerp staat beide keren op dezelfde plek
+ const twee=k=>k.q!=null||k.w===2,un=G.ks.filter(k=>!twee(k)),bi=G.ks.filter(twee),o=G.tw?G.o:-1;
+ const dom=[...Array(N).keys()].map(v=>G.vrij.filter(c=>un.every(k=>f.VA(G,k)!==v||f.test(G,k,c,0))));
+ const volg=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length);
+ const go=d=>{if(t>1)return;if(d===N){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}const v=volg[d],L=laag(v);
+  for(const c of dom[v]){const r=c/n|0,k=c%n;if(rij[L].has(r)||kol[L].has(k))continue;if(o>=0&&(v===o&&p[n+o]>=0&&p[n+o]!==c||v===n+o&&p[o]>=0&&p[o]!==c))continue;p[v]=c;
+   if(bi.every(x=>{const A=f.VA(G,x),B=f.VB(G,x);return(A!==v&&B!==v)||p[A]<0||p[B]<0||f.test(G,x,p[A],p[B])})){rij[L].add(r);kol[L].add(k);go(d+1);rij[L].delete(r);kol[L].delete(k)}p[v]=-1}};go(0);return t};
 for(const z of zs||f.ZAAK)for(let s=0;s<20;s++){const G=f.maak(s*7919+13,z),n=G?tel(G):0;if(n!==1)fout.push(`${z.id} zaadje ${s*7919+13}: ${n} oplossingen`)}
 return fout}"""
 
@@ -94,7 +96,15 @@ def niveau(pg, lv=5):
 
 def zet_neer(pg, aantal=None):
     """Zet de eerste `aantal` figuren (of iedereen) op hun goede tegel, door echt te tikken."""
-    for i, c in list(enumerate(pg.evaluate("huisdoku.G.sol")))[:aantal]:
+    G = pg.evaluate("({n:huisdoku.G.n,o:huisdoku.G.o,tw:huisdoku.G.tw,sol:huisdoku.G.sol})")
+    if G["tw"]:
+        # twee tijdstippen: eerst iedereen om 8 uur, dan om 9 uur (het voorwerp staat er dan al)
+        stappen = [(w, i, G["sol"][w * G["n"] + i]) for w in (0, 1) for i in range(G["n"]) if not (w and i == G["o"])]
+    else:
+        stappen = [(0, i, c) for i, c in enumerate(G["sol"])]
+    for w, i, c in stappen[:aantal]:
+        if G["tw"] and pg.evaluate("huisdoku.S.nu") != w:
+            pg.click(f'#tijd [data-t="{w}"]')
         x, y = pg.evaluate("c=>{const n=huisdoku.G.n,q=huisdoku.P(c%n+.5,(c/n|0)+.5),r=document.querySelector('#cv').getBoundingClientRect();return[q[0]+r.left,q[1]+r.top]}", c)
         pg.evaluate("i=>{const b=document.querySelector(`#chips [data-i='${i}']`);if(b.getAttribute('aria-pressed')!=='true')b.click()}", i)
         pg.mouse.click(x, y)
