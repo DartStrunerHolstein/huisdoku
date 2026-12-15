@@ -33,8 +33,13 @@ class Server:
 
 # Telt los van de oplosser van het spel zelf alle mogelijke opstellingen (brute kracht). Zonder lijst: alle zaken in het spel.
 UNIEK = """(zs)=>{const f=huisdoku,fout=[];
-const tel=G=>{let t=0;const n=G.n,p=[];const go=i=>{if(i===n){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}
- for(const c of G.vrij){if(p.some(d=>(d/n|0)===(c/n|0)||d%n===c%n))continue;p.push(c);if(G.ks.every(k=>{const h=Math.max(k.p,k.q??0);return h!==i||f.test(G,k,p[k.p],k.q!=null?p[k.q]:0)}))go(i+1);p.pop()}};go(0);return t};
+// telt alle oplossingen; wie de minste plekken over heeft, komt eerst aan de beurt
+const tel=G=>{let t=0;const n=G.n,p=Array(n).fill(-1),rij=new Set(),kol=new Set();
+ const dom=G.ids.map((_,i)=>G.vrij.filter(c=>G.ks.every(k=>k.p!==i||k.q!=null||f.test(G,k,c,0))));
+ const volg=[...dom.keys()].sort((a,b)=>dom[a].length-dom[b].length),bi=G.ks.filter(k=>k.q!=null);
+ const go=d=>{if(t>1)return;if(d===n){if(p.slice(0,G.np).filter((_,j)=>f.isDader(G,p,j)).length===1)t++;return}const i=volg[d];
+  for(const c of dom[i]){const r=c/n|0,k=c%n;if(rij.has(r)||kol.has(k))continue;p[i]=c;
+   if(bi.every(x=>(x.p!==i&&x.q!==i)||p[x.p]<0||p[x.q]<0||f.test(G,x,p[x.p],p[x.q]))){rij.add(r);kol.add(k);go(d+1);rij.delete(r);kol.delete(k)}p[i]=-1}};go(0);return t};
 for(const z of zs||f.ZAAK)for(let s=0;s<20;s++){const G=f.maak(s*7919+13,z),n=G?tel(G):0;if(n!==1)fout.push(`${z.id} zaadje ${s*7919+13}: ${n} oplossingen`)}
 return fout}"""
 

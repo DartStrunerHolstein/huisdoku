@@ -42,7 +42,7 @@ try:
             if pg.locator("#home").is_hidden():
                 pg.click("#huis")
                 pg.wait_for_timeout(120)
-            niveau(pg, lv)
+            niveau(pg, min(lv, 8))
             pg.click(f'[data-z="{zid}"]')
             pg.click("#start")
             pg.wait_for_timeout(100)

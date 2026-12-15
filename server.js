@@ -38,12 +38,12 @@ const wwOk = (w, n) => { w = String(w ?? ''); if (w.length < 8) throw new Fout(4
 let nepHash; maakHash('nep').then(h => nepHash = h);
 // ---------- ranglijst en beheer ----------
 // De zaken staan in het spel zelf (ZAAK in index.html). Die lezen we hier, zodat er maar één lijst is.
-const SPEL = path.join(PUB, 'index.html'), PUNT = { 5: 10, 6: 15, 7: 20 }; let zk = { m: -1, lijst: [], prijs: [] }, rang = null;
+const SPEL = path.join(PUB, 'index.html'), PUNT = { 5: 10, 6: 15, 7: 20, 8: 25, 9: 30, 10: 35, 12: 40 }; let zk = { m: -1, lijst: [], prijs: [] }, rang = null;
 const tekst = t => t.replace(/\\(.)/g, '$1');
 const zaken = () => {
   let m; try { m = fs.statSync(SPEL).mtimeMs } catch { return zk } if (m === zk.m) return zk;
   const t = fs.readFileSync(SPEL, 'utf8'), blok = (/const ZAAK=\[([\s\S]*?)\}\];/.exec(t) || [, t])[1], pb = (/const PRIJS=\[([\s\S]*?)\]\];/.exec(t) || [])[1] || '';
-  const lijst = [...blok.matchAll(/\{id:'([\w-]+)',lv:([5-7])\b([^\n]*)/g)].map(x => ({ id: x[1], lv: +x[2], titel: tekst((/,t:'((?:[^'\\]|\\.)*)'/.exec(x[3]) || [, x[1]])[1]) }));
+  const lijst = [...blok.matchAll(/\{id:'([\w-]+)',lv:(5|6|7|8|9|10|12)\b([^\n]*)/g)].map(x => ({ id: x[1], lv: +x[2], titel: tekst((/,t:'((?:[^'\\]|\\.)*)'/.exec(x[3]) || [, x[1]])[1]) }));
   const prijs = [...pb.matchAll(/\['(\w+)','[\w-]+','((?:[^'\\]|\\.)*)'/g)].map(x => ({ id: x[1], titel: tekst(x[2]) }));
   const blok2 = re => (re.exec(t) || [])[1] || '', sleutels = (b, re) => new Set([...b.matchAll(re)].map(x => x[1]));
   const vast = { fam: sleutels(blok2(/const FAM=\{([\s\S]*?)\};/), /^ (\w+):\{/gm), kamer: sleutels(blok2(/const ROOM=\{([\s\S]*?)\}\};/), /^ (\w+):\{n:/gm), zit: sleutels(blok2(/^const ZIT=\{(.*)\};$/m), /(\w+):\[/g),

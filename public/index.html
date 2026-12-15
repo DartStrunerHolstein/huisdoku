@@ -36,7 +36,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #stage{position:relative;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #cam{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}
-#cam button{width:44px;padding:0}#cam button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+#cam button{width:44px;padding:0}#cam button[hidden]{display:none}#cam button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 #msg{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:14px;font-weight:600;font-size:15px;transition:opacity .25s;pointer-events:none;text-align:center}
 #msg.uit{opacity:0}
 #bels.sleep{opacity:.45}
@@ -49,7 +49,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 </style>
 <main id="stage"><canvas id="cv" tabindex="0" aria-label="Poppenhuis. Pijltjes verplaatsen de cursor, enter zet de gekozen persoon neer."></canvas>
 <div id="msg" role="status"></div><div id="bels" aria-live="polite"><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div><div class="bel uit"><b></b><span></span><svg aria-hidden="true"></svg></div></div>
-<div id="cam"><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
+<div id="cam"><button type="button" id="zuit" aria-label="Uitzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="zin" aria-label="Inzoomen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="plan" aria-label="Bekijk van boven" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h9M13 4v16M13 14h7"/></svg></button></div></main>
 <style>
 #desk{padding:4px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
@@ -92,7 +92,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #kop #groet{font:800 22px/1.2 'Comic Relief',Inter,sans-serif;margin:8px auto 2px;min-height:26px;overflow-wrap:anywhere}#kop p{margin:6px auto 0;text-align:center;font-weight:600;padding:0 24px;color:light-dark(#430b22,#ffe3ea)}
 #gezin{display:block;width:100%;height:clamp(190px,50vw,300px)}
 #kies{max-width:1080px;margin:0 auto;padding:16px 16px 0}
-#nivo{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto;padding-top:6px}
+#nivo{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:900px;margin:0 auto;padding-top:6px}
 #nivo button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:12px 6px 13px;border-radius:20px;text-align:center;font-weight:400;font-size:13px;line-height:1.25;color:var(--ink);background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .15s,box-shadow .15s,background-color .2s}
 #nivo button:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}#nivo button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
 #nivo canvas{width:56px;height:56px;border-radius:14px;background:var(--bg);margin-bottom:4px}
@@ -101,7 +101,8 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #nivo small{display:block;font-size:12.5px}#nivo .bz{font-weight:600;background:color-mix(in srgb,currentColor 10%,transparent);border-radius:9px;padding:1px 7px;margin-top:3px}
 #nivo .x{position:absolute;top:-11px;right:-9px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 19px/27px Inter,sans-serif;display:none;box-shadow:0 2px 0 var(--line)}
 #nivo [aria-expanded=true]{background:var(--hot);color:var(--on);border-color:var(--on)}#nivo [aria-expanded=true] .mt{color:inherit}#nivo [aria-expanded=true] .bar i{background:var(--on)}#nivo [aria-expanded=true] .x{display:block}
-#nivo.open [aria-expanded=true]{grid-column:2}#nivo .weg{position:absolute;pointer-events:none;margin:0}
+#nivo.open [aria-expanded=true]{grid-column:2/span 2;justify-self:center;width:calc(50% - 5px)}
+@media (max-width:620px){#nivo{grid-template-columns:repeat(2,minmax(0,1fr))}#nivo.open [aria-expanded=true]{grid-column:1/-1}}#nivo .weg{position:absolute;pointer-events:none;margin:0}
 #lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:8px;margin:20px 0 0}#lijst:empty{display:none}
 #lijst button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px 10px 10px;border-radius:18px;font-weight:400;font-size:15px;line-height:1.3}
 #lijst canvas{flex:none;width:68px;height:68px;background:#f5b5c3;border-radius:14px}#lijst span{flex:1}#lijst b{display:block;font:800 18px/1.15 'Comic Relief',Inter,sans-serif;margin-bottom:2px}
@@ -213,10 +214,17 @@ const FAM={
  henk:{n:'Henk',g:'m',par:[],mate:'riet',c:'#3f7d4e',hair:'#e6e6ea',look:'kaal',snor:1,h:1},
  karin:{n:'Karin',g:'v',par:['riet','henk'],mate:'erik',c:'#d8323c',hair:'#6b3a1f',look:'lang',h:1},
  erik:{n:'Erik',g:'m',par:[],mate:'karin',c:'#2f63c4',hair:'#33221b',look:'kort',baard:1,h:1.06},
- joost:{n:'Joost',g:'m',par:['riet','henk'],c:'#f08a1d',hair:'#b4471a',look:'krul',h:1.03},
+ joost:{n:'Joost',g:'m',par:['riet','henk'],mate:'noor',c:'#f08a1d',hair:'#b4471a',look:'krul',h:1.03},
  sem:{n:'Sem',g:'m',par:['karin','erik'],c:'#17a1a5',hair:'#eec25a',look:'kort',h:.78},
  lotte:{n:'Lotte',g:'v',par:['karin','erik'],c:'#ee5fa0',hair:'#8a4b22',look:'staart',h:.74},
- bello:{n:'Bello',g:'m',par:[],dog:1,c:'#a8703d',h:.6}};
+ bello:{n:'Bello',g:'m',par:[],dog:1,c:'#a8703d',h:.6},
+ // v:8 = doet pas mee in huizen van 8 bij 8 en groter (Zeer ervaren). Zo blijven de kleinere huizen precies zoals ze waren.
+ kees:{v:8,n:'Kees',g:'m',par:[],mate:'bep',c:'#455a64',hair:'#c9c9c9',look:'kort',bril:1,h:1.02},
+ bep:{v:8,n:'Bep',g:'v',par:[],mate:'kees',c:'#9c8b2e',hair:'#f2f2f2',look:'krul',h:.9},
+ noor:{v:8,n:'Noor',g:'v',par:['kees','bep'],mate:'joost',c:'#e6b422',hair:'#1f1410',look:'lang',h:.98},
+ daan:{v:8,n:'Daan',g:'m',par:['joost','noor'],c:'#6c4cc2',hair:'#b4471a',look:'krul',h:.8},
+ fien:{v:8,n:'Fien',g:'v',par:['joost','noor'],c:'#c2185b',hair:'#2b1a12',look:'staart',h:.7}};
+const mee=(k,n)=>!(FAM[k].v>n);// doet dit familielid mee in een huis van n bij n?
 /* ---------- de zaken. ty: 'bij' = alleen in de kamer met x, 'kamer' = enige in kamer x, 'op' = enige op meubel x, 'naast' = enige direct naast meubel x.
    lv = grootte van het huis, niet = doet niet mee, hond = bekentenis als Bello het kan zijn (zonder die zin doet Bello niet mee),
    sp = naam uit SPOOR (bij het tekenen): een klein detail in het huis dat het verhaal laat zien, zoals modder in de gang. Verplicht bij kamer, op en naast ---------- */
@@ -252,8 +260,21 @@ const ZAAK=[
 {id:'snoep',lv:7,sp:'papiertjes',ty:'naast',x:'kast',t:'De geheime snoepvoorraad',v:'Wie vond de snoepvoorraad?',s:'Achter de truien in de kast lag een geheime voorraad snoep. Niemand wist ervan, zei iedereen. Nu liggen er alleen nog papiertjes.',b:'Ik zocht een trui. Ik vond iets beters.',e:'Er komt een nieuwe geheime plek. Iedereen weet nu al waar.'},
 {id:'bezem',lv:7,sp:'bobbel',ty:'op',x:'kleed',t:'De bobbel onder het kleed',v:'Wie veegde alles onder het kleed?',s:'De kamer was in één minuut opgeruimd. Knap, vond iedereen. Tot er iemand struikelde over een bobbel. Eronder liggen kruimels, drie blokjes en een halve boterham.',b:'Je zei opruimen. Je zei niet waarheen.',e:'Het kleed wordt uitgeklopt. Opa’s bril ligt er ook onder.'},
 {id:'sleutel',lv:7,ty:'bij',x:'sleutel',n:'de autosleutel',t:'De zoekgeraakte autosleutel',v:'Wie had de autosleutel?',s:'De hele familie staat klaar met jassen aan. Alleen de autosleutel is weg. Iedereen zoekt al een half uur, en één iemand zoekt verdacht langzaam.',b:'Ik had helemaal geen zin in het museum.',hond:'Bello rammelt als hij loopt. Dat deed hij gisteren nog niet.',e:'Ze gaan op de fiets. Het museum blijkt op maandag gesloten.'},
-{id:'pan',lv:7,sp:'stroop',ty:'kamer',x:'keuken',t:'De pannenkoek aan het plafond',v:'Wie gooide de pannenkoek omhoog?',s:'Er hangt een pannenkoek aan het keukenplafond. Hij hangt daar goed. Af en toe valt er een druppel stroop naar beneden, precies in iemands nek.',b:'De eerste drie ving ik gewoon weer op.',e:'De pannenkoek valt om kwart over zes naar beneden. Bello was er klaar voor.'}];
-const LVN={5:['Makkelijk','5 bij 5'],6:['Gemiddeld','6 bij 6'],7:['Pittig','7 bij 7']};
+{id:'pan',lv:7,sp:'stroop',ty:'kamer',x:'keuken',t:'De pannenkoek aan het plafond',v:'Wie gooide de pannenkoek omhoog?',s:'Er hangt een pannenkoek aan het keukenplafond. Hij hangt daar goed. Af en toe valt er een druppel stroop naar beneden, precies in iemands nek.',b:'De eerste drie ving ik gewoon weer op.',e:'De pannenkoek valt om kwart over zes naar beneden. Bello was er klaar voor.'},
+
+{id:'oliebol',lv:8,ty:'bij',x:'oliebol',n:'de schaal oliebollen',t:'De oliebol met de meeste rozijnen',v:'Wie pakte de beste oliebol?',s:'Het is oudejaarsavond. Op de schaal lag één oliebol die iedereen had gezien: dik, rond en vol rozijnen. Om twaalf uur zou hij eerlijk verdeeld worden. Om half twaalf ligt er alleen nog poedersuiker.',b:'Het is bijna nieuwjaar. Ik begon alvast met goede voornemens: morgen pas.',hond:'Bello niest. Er komt een wolkje poedersuiker uit.',e:'Het nieuwe jaar begint met een nieuwe schaal oliebollen. De dader bakt ze, en krijgt de lelijkste.'},
+{id:'dutje',lv:8,sp:'dekentje',ty:'op',x:'bank',t:'Het dutje tijdens het bezoek',v:'Wie sliep er door het bezoek heen?',s:'De buren kwamen op de koffie en bleven twee uur. Halverwege het verhaal over hun nieuwe dakgoot klonk er gesnurk. Niet hard, maar wel heel regelmatig.',b:'Ik luisterde met mijn ogen dicht. Over de dakgoot weet ik nu alles.',e:'De buren komen volgende week terug, met foto’s van de dakgoot. De dader mag naast ze zitten.'},
+{id:'voetbal',lv:9,sp:'voetstappen',ty:'kamer',x:'gang',t:'De bal in de gang',v:'Wie voetbalde er in de gang?',s:'Bij de voordeur hangt een briefje: binnen niet voetballen. Toch hangt de lamp scheef, zit er een rond moddervlekje op het plafond en ligt er een bal achter de kapstok.',b:'Het was geen voetbal. Het was hooguit een klein beetje hooghouden.',hond:'Bello ligt met zijn neus op de bal. Hij heeft hem gevonden, zegt hij.',e:'De dader schildert het plafond. De bal gaat in de kast tot de zomer.'},
+{id:'strik',lv:9,ty:'bij',x:'bello',n:'Bello',t:'Bello met een strik',v:'Wie deed Bello een strik om?',s:'Bello loopt deftig door het huis. Om zijn nek zit een grote roze strik, met glitters. Bello vindt het prachtig. Niemand weet waar die strik vandaan komt.',b:'Hij had niks aan. Op een feestje moet je er netjes uitzien.',e:'De strik mag blijven tot na het eten. Bello heeft er nog nooit zo trots uitgezien.'},
+{id:'letters',lv:10,sp:'magneten',ty:'naast',x:'koelkast',t:'Het bericht op de koelkast',v:'Wie schreef op de koelkast?',s:'Op de koelkastdeur staan magneetletters. Vanochtend stond er nog MELK. Nu staat er IJS IS OP SORRY. In de vriezer ligt een lege doos.',b:'Ik heb het toch netjes gemeld? Met sorry erbij.',e:'Er komt nieuw ijs. De letters spellen nu: WIE HET OPEET HAALT HET.'},
+{id:'breiwerk',lv:10,ty:'bij',x:'breiwerk',n:'het breiwerk',niet:['bep'],t:'De uitgehaalde sjaal',v:'Wie haalde de sjaal uit?',s:'Drie weken is er aan een sjaal gebreid, rood met roze. Vanmiddag lag hij nog op de stoel. Nu loopt er een draad wol door het hele huis, en de sjaal wordt steeds korter.',b:'Er stak een draadje uit. Ik trok één keer. En toen nog één keer.',hond:'Bello zit in een knoop van rode wol. Hij kwispelt, en dat maakt het erger.',e:'Iedereen helpt mee met opwinden. De nieuwe sjaal wordt voor de dader, met een extra lange draad eraan.'},
+{id:'siroop',lv:12,sp:'stroop',ty:'kamer',x:'keuken',t:'De kleverige keukenvloer',v:'Wie morste de siroop?',s:'Wie de keuken in loopt, blijft bijna staan. Elke stap plakt. Op het aanrecht staat de fles limonadesiroop, zonder dop, en een glas met een heel klein beetje water.',b:'Ik maakte limonade. Sterke limonade. Héél sterke limonade.',hond:'Bello likt al een half uur aan de vloer. Hij wil niet meer weg.',e:'De dader dweilt de keuken. Drie keer, want de eerste twee keer plakt het nog.'},
+{id:'radio',lv:12,ty:'bij',x:'radio',n:'de oude radio',t:'De radio op de hardste stand',v:'Wie zette de radio zo hard?',s:'Om zeven uur ’s ochtends schalde er een schlager door het huis, zo hard dat de kopjes in de kast rinkelden. De oude radio staat nu weer uit, maar de knop staat nog helemaal open.',b:'Ik wilde het nieuws horen. Het nieuws was heel zacht. De schlager niet.',e:'De radio krijgt een plakbandje bij de helft van de knop. Verder mag niemand.'},
+{id:'bloemen',lv:12,sp:'blaadjes',ty:'kamer',x:'serre',t:'De geplukte bloemen',v:'Wie plukte de bloemen?',s:'Voor het feest stond er een plant prachtig in bloei. Nu staat er een groene stengel, ligt de serre vol blaadjes en staat er ergens in huis een heel klein, scheef boeketje.',b:'Ik wilde iemand blij maken. Dat lukte. Even.',hond:'Bello heeft een bloem achter zijn oor. Niemand weet hoe die daar kwam.',e:'Het boeketje krijgt een mooi plekje op tafel. De plant krijgt rust, en een bordje: niet plukken.'},
+{id:'album',lv:12,ty:'bij',x:'album',n:'het fotoalbum',t:'Het fotoalbum met de babyfoto’s',v:'Wie haalde het fotoalbum tevoorschijn?',s:'Het oude fotoalbum lag veilig onderin de kast. Nu ligt het open, op de bladzijde met de babyfoto’s in bad. Er zitten geeltjes bij met grappige teksten. Iemand heeft zich heel goed vermaakt.',b:'Die foto’s zijn toch prachtig? Ik heb er alleen wat uitleg bij geschreven.',e:'Het album gaat terug in de kast. De geeltjes blijven erin, want eerlijk is eerlijk: ze zijn heel grappig.'}];
+const LVN={5:['Makkelijk','5 bij 5'],6:['Gemiddeld','6 bij 6'],7:['Pittig','7 bij 7'],8:['Zeer ervaren','8 tot 12 bij 12']};
+// Zeer ervaren (8) bevat huizen van 8, 9, 10 en 12 bij 12. lv van een zaak is de grootte van het huis.
+const NIV=lv=>lv>7?8:lv;
 const THUIS={wasmachine:'bad',koelkast:'keuken',bed:'slaap',stoel:'keuken',kerstboom:'woon',bad:'bad',fornuis:'keuken',plant:'serre',tv:'woon',bank:'woon',kapstok:'gang',piano:'woon',kast:'slaap',kleed:'woon'};
 // Plaatjes op een vel van 100 bij 100: c = rondje, r = blok, p = vorm, l = lijn
 const PLAAT={
@@ -290,8 +311,19 @@ bliksem:'p M60_4L20_56H46L34_96L82_38H56L70_4Z #4a86e8|l M56_14L44_40 #8fd4f5 4|
 ster:'p M50_8L61_36L91_38L67_57L75_88L50_71L25_88L33_57L9_38L39_36Z #ffffff|p M50_24L56_40L72_41L59_51L63_67L50_58L37_67L41_51L28_41L44_40Z #ff9dbb|c 44 44 3.5 #ffffff|l M84_8V22 #3a0a1e 3|l M77_15H91 #3a0a1e 3|l M14_70V82 #3a0a1e 3|l M8_76H20 #3a0a1e 3',
 zon:'l M50_8V22 #3a0a1e 4|l M18_22L27_32 #3a0a1e 4|l M82_22L73_32 #3a0a1e 4|l M4_48H16 #3a0a1e 4|l M84_48H96 #3a0a1e 4|c 50 62 28 #ff8a3d|c 42 52 4 #ffd02e|r 4 62 92 28 8 #3fb35d|l M20_76H44 #2f9a4d 4|l M56_82H82 #2f9a4d 4',
 uil:'p M24_34L26_8L44_22Z #a86d48|p M76_34L74_8L56_22Z #a86d48|r 20 16 60 76 28 #a86d48|r 33 52 34 34 16 #f3d3a6|c 37 40 12 #ffffff|c 63 40 12 #ffffff|c 38 41 5 #3a0a1e|c 62 41 5 #3a0a1e|p M45_50H55L50_59Z #ffd02e|l M28_92H44 #ff8a3d 4|l M56_92H72 #ff8a3d 4',
+oliebol:'r 12 70 76 16 8 #ffffff|c 50 54 28 #c98a3d|c 40 48 4.5 #5b2c14|c 60 60 4 #5b2c14|c 54 40 3.5 #5b2c14|c 38 42 3 #ffffff|c 48 34 2.5 #ffffff|c 62 38 3 #ffffff|c 68 52 2.5 #ffffff|c 44 62 2.5 #ffffff',
+dutje:'r 8 50 84 30 12 #4a86e8|r 14 38 72 22 9 #6ba1f5|r 50 30 34 18 8 #e2453f|l M60_6H74L60_20H74 #3a0a1e 3|l M80_2H88L80_10H88 #3a0a1e 2.5',
+voetbal:'c 50 50 34 #ffffff|p M50_36L63_45L58_60H42L37_45Z #3a0a1e|l M50_36V17 #3a0a1e 2.5|l M63_45L82_39 #3a0a1e 2.5|l M58_60L69_78 #3a0a1e 2.5|l M42_60L31_78 #3a0a1e 2.5|l M37_45L18_39 #3a0a1e 2.5',
+strik:'p M50_48L16_26Q8_48_16_70Z #ff6b9d|p M50_48L84_26Q92_48_84_70Z #ff6b9d|l M44_56L32_86 #ff6b9d 6|l M56_56L68_86 #ff6b9d 6|c 50 48 11 #ffb3c6|c 30 40 2.5 #ffffff|c 72 54 2.5 #ffffff',
+letters:'r 20 6 60 88 10 #7fdcc8|r 29 22 18 20 4 #e2453f|r 53 22 18 20 4 #ffd02e|r 29 50 18 20 4 #4a86e8|r 53 50 18 20 4 #3fb35d|r 66 74 8 14 3 #ffffff',
+breiwerk:'l M18_84L64_20 #c7d3dd 5|l M34_88L84_30 #c7d3dd 5|c 50 60 26 #e2453f|l M28_52Q50_42_72_56 #ff8296 3|l M26_66Q50_56_74_70 #ff8296 3|l M38_82Q54_70_74_46 #ff8296 3|l M76_66Q92_74_86_92 #e2453f 4',
+siroop:'p M8_86Q28_70_58_78Q90_78_88_94H12Z #e2453f|r 34 28 30 52 9 #ffd6e4|r 41 12 16 18 4 #e2453f|r 38 46 22 22 3 #e2453f',
+radio:'r 12 36 76 50 11 #e2453f|l M30_36L66_10 #3a0a1e 3|c 34 61 16 #47323d|c 34 61 6 #b9c6d2|r 56 48 22 9 3 #ffd02e|c 61 72 5.5 #ffffff|c 74 72 5.5 #ffffff',
+bloemen:'l M50_92L36_48 #3fb35d 4|l M50_92L64_46 #3fb35d 4|l M50_92V40 #3fb35d 4|c 34 40 12 #ff6b7d|c 66 38 12 #ffd02e|c 50 26 12 #a866ba|c 34 40 4 #ffffff|c 66 38 4 #ffffff|c 50 26 4 #ffffff|p M34_66H66L58_82H42Z #ff8296',
+album:'r 14 16 72 70 8 #4a86e8|r 24 26 52 36 4 #ffffff|c 42 42 7 #f7cfae|c 58 42 7 #f7cfae|r 26 68 22 12 2 #ffd02e|r 52 68 22 12 2 #ffd02e|l M50_16V86 #2f63c4 3',
+kroon:'p M12_74L18_26L35_50L50_16L65_50L82_26L88_74Z #ffd02e|r 12 70 76 16 4 #f39a1e|c 50 44 6 #e2453f|c 30 60 4.5 #4a86e8|c 70 60 4.5 #3fb35d',
 kalender:'r 12 18 76 74 9 #ffffff|r 12 18 76 22 9 #e2453f|l M32_8V26 #3a0a1e 6|l M68_8V26 #3a0a1e 6|c 27 54 5 #3fb35d|c 42 54 5 #3fb35d|c 58 54 5 #3fb35d|c 73 54 5 #3fb35d|c 27 74 5 #3fb35d|c 42 74 5 #3fb35d|c 58 74 5 #3fb35d|c 73 74 5 #f3c6d2'};
-const BEKEN={riet:['Nou vooruit, lieverd.','Je hebt goed opgelet.'],henk:['Hm. Vroeger kwam ik hiermee weg.','Ik hoopte dat jullie het vergeten waren.'],karin:['Goed. Maar dit blijft binnen de familie.','Ja. Ik. En ik heb er geen spijt van.'],erik:['Haha. Ha. Oké.','Mag ik eerst een grapje maken? Nee?'],joost:['Ik kan het uitleggen. Min of meer.','Oké, oké. Maar ik was er net!'],sem:['Een goede speurneus erkent zijn fouten.','Ik heb het zelf al opgeschreven.'],lotte:['Ik zei toch dat ik een geheim had!','Ik kon het bijna niet meer binnenhouden.']};
+const BEKEN={riet:['Nou vooruit, lieverd.','Je hebt goed opgelet.'],henk:['Hm. Vroeger kwam ik hiermee weg.','Ik hoopte dat jullie het vergeten waren.'],karin:['Goed. Maar dit blijft binnen de familie.','Ja. Ik. En ik heb er geen spijt van.'],erik:['Haha. Ha. Oké.','Mag ik eerst een grapje maken? Nee?'],joost:['Ik kan het uitleggen. Min of meer.','Oké, oké. Maar ik was er net!'],sem:['Een goede speurneus erkent zijn fouten.','Ik heb het zelf al opgeschreven.'],lotte:['Ik zei toch dat ik een geheim had!','Ik kon het bijna niet meer binnenhouden.'],kees:['Hm. Ik dacht dat niemand het zou merken.','Ik ben oud. Dan mag je af en toe iets geks doen.'],bep:['Ach lieverd. Ja, dat was ik.','Ik zou het opbiechten. Na dit toertje.'],noor:['Oké, oké. Ik was het. Niet zo kijken.','Ik had het jullie heus zelf verteld. Straks.'],daan:['Ik was gewoon de eerste. Zoals altijd.','Oké. Maar ik was wel het snelst klaar.'],fien:['Het glom. Wat moest ik dan?','Ik heb het alleen even geleend. Voor altijd.']};
 const ROOM={
  keuken:{n:'de keuken',a:'#bfe6e2',b:'#eef9f7',pat:'ruit',w:'#57a8a3',f:['koelkast','fornuis','tafel'],z:['stoel']},
  woon:{n:'de woonkamer',a:'#e3ad62',b:'#d89d50',pat:'plank',w:'#b96f2c',f:['tv','kast','plant'],z:['bank','kleed']},
@@ -299,45 +331,73 @@ const ROOM={
  bad:{n:'de badkamer',a:'#dff0fb',b:'#c4e1f3',pat:'ruit',w:'#6eaad0',f:['wasmachine','plant'],z:['bad']},
  gang:{n:'de gang',a:'#ee9a86',b:'#f5b8a8',pat:'ruit',w:'#c4604b',f:['kapstok','plant','kast'],z:['kleed','stoel']},
  speel:{n:'de speelkamer',a:'#ffe08a',b:'#ffe08a',pat:'',w:'#d9a520',f:['kast','tafel'],z:['stoel','kleed']},
- serre:{n:'de serre',a:'#a8d48a',b:'#9ac97b',pat:'plank',w:'#5f9a44',f:['plant','tafel'],z:['stoel']}};
+ serre:{n:'de serre',a:'#a8d48a',b:'#9ac97b',pat:'plank',w:'#5f9a44',f:['plant','tafel'],z:['stoel']},
+ zolder:{v:8,n:'de zolderkamer',a:'#dcc196',b:'#cfae7e',pat:'plank',w:'#9c7442',f:['kast','wasmachine'],z:['bed','kleed']},
+ werk:{v:8,n:'de werkkamer',a:'#cfe0a8',b:'#cfe0a8',pat:'',w:'#7f9a4a',f:['kast','tafel','plant'],z:['stoel']},
+ eet:{v:8,n:'de eetkamer',a:'#f6cfae',b:'#fde6d3',pat:'ruit',w:'#c9845a',f:['tafel','kast','piano'],z:['stoel','kleed']},
+ logeer:{v:8,n:'de logeerkamer',a:'#e6cbee',b:'#e6cbee',pat:'',w:'#a76bb8',f:['kast','plant'],z:['bed','stoel']}};
 const ZIT={stoel:['zat op een stoel','op een stoel',.39],bank:['zat op een bank','op een bank',.35],bed:['lag op een bed','op een bed',.3],kleed:['stond op een kleed','op een kleed',.03],bad:['zat in een bad','in een bad',.2]};
 const PLAN={5:[[[0,0,2,3],[0,3,3,2],[2,0,3,3],[3,3,2,2]]],
  6:[[[0,0,2,3],[0,3,3,3],[2,0,2,3],[3,3,1,3],[4,0,2,4],[4,4,2,2]],[[0,0,3,2],[0,2,2,4],[2,2,2,2],[2,4,2,2],[3,0,3,2],[4,2,2,4]]],
- 7:[[[0,0,3,3],[0,3,2,4],[2,3,3,2],[2,5,3,2],[3,0,2,3],[5,0,2,4],[5,4,2,3]]]};
+ 7:[[[0,0,3,3],[0,3,2,4],[2,3,3,2],[2,5,3,2],[3,0,2,3],[5,0,2,4],[5,4,2,3]]],
+ 8:[[[0,0,3,3],[0,3,3,2],[0,5,3,3],[3,0,3,2],[3,2,3,4],[3,6,5,2],[6,0,2,3],[6,3,2,3]],[[0,0,2,4],[2,0,3,2],[2,2,3,2],[0,4,3,4],[3,4,2,4],[5,0,3,3],[5,3,3,2],[5,5,3,3]]],
+ 9:[[[0,0,3,4],[0,4,2,5],[2,4,3,2],[2,6,3,3],[3,0,3,2],[3,2,3,2],[5,4,4,2],[5,6,4,3],[6,0,3,4]]],
+ 10:[[[0,0,3,4],[0,4,3,3],[0,7,4,3],[3,0,4,3],[3,3,3,4],[4,7,3,3],[6,3,4,2],[6,5,4,2],[7,0,3,3],[7,7,3,3]]],
+ 12:[[[0,0,4,4],[0,4,3,4],[0,8,4,4],[3,4,5,4],[4,0,4,4],[4,8,3,4],[7,8,2,4],[9,8,3,4],[8,0,4,3],[8,3,4,2],[8,5,4,3]]]};
 /* ---------- karakters: alles wat ze zeggen ---------- */
 const KAR={
  riet:{rol:'oma. Ziet alles, vertelt de helft.',
-  kamer:{keuken:'Wie heeft hier in vredesnaam zo gesneden?',woon:'Ik zit hier prima. Van hieruit zie ik iedereen.',slaap:'Een bed opmaken kunnen ze hier ook niet.',bad:'Natte handdoeken op de grond. Daar zeg ik níks van.',gang:'In de gang hoor je het meeste, lieverd.',speel:'Vroeger hadden we één blokje. En dat deelden we.',serre:'Iemand moet die planten toch water geven.'},
+  kamer:{keuken:'Wie heeft hier in vredesnaam zo gesneden?',woon:'Ik zit hier prima. Van hieruit zie ik iedereen.',slaap:'Een bed opmaken kunnen ze hier ook niet.',bad:'Natte handdoeken op de grond. Daar zeg ik níks van.',gang:'In de gang hoor je het meeste, lieverd.',speel:'Vroeger hadden we één blokje. En dat deelden we.',serre:'Iemand moet die planten toch water geven.',zolder:'Hier ligt mijn trouwjurk. En veertig jaar stof.',werk:'Een computer. Ik kijk alleen, ik druk nergens op.',eet:'Wie legt er nou een vork links? O, dat hoort zo.',logeer:'Het logeerbed. Daar heeft nog nooit iemand lekker op geslapen.'},
   denk:['Ik weet iets. Maar ik ga eerst mijn thee opdrinken.','Er klopt hier iets niet. Ik voel het aan mijn knie.','Ik ben niet nieuwsgierig. Ik ben betrokken.'],
   ant:['Zo {q}, jij loopt ook overal binnen.','{q}, kijk me eens recht aan.','Ah, {q}. Ik verwachtte je al.']},
  henk:{rol:'opa. Doet een dutje, hoort toch alles.',
-  kamer:{keuken:'Ik kwam alleen even kijken of er koffie was.',woon:'Ik sliep niet. Ik rustte mijn ogen.',slaap:'Eindelijk stilte.',bad:'Die kraan druppelt. Dat maak ik morgen.',gang:'Waarom liep ik hier nou ook alweer heen?',speel:'Ik ben net op een blokje gaan staan. Au.',serre:'Kijk, hier groeit tenminste nog wat.'},
+  kamer:{keuken:'Ik kwam alleen even kijken of er koffie was.',woon:'Ik sliep niet. Ik rustte mijn ogen.',slaap:'Eindelijk stilte.',bad:'Die kraan druppelt. Dat maak ik morgen.',gang:'Waarom liep ik hier nou ook alweer heen?',speel:'Ik ben net op een blokje gaan staan. Au.',serre:'Kijk, hier groeit tenminste nog wat.',zolder:'Hier staat mijn oude treinbaan. Niet aankomen.',werk:'Ik werk. Met mijn ogen dicht, dat wel.',eet:'Is het al etenstijd? Het voelt als etenstijd.',logeer:'Een bed dat niemand gebruikt. Zonde. Even liggen.'},
   denk:['In mijn tijd loste je zoiets op met een goed gesprek.','Mijn bril is ook weg. Is dat dezelfde zaak?','Als niemand iets zegt, zeg ik ook niks.'],
   ant:['Ssst {q}, ik denk na.','{q}! Heb jij mijn bril gezien?','Ga zitten, {q}. Niet dáár.']},
  karin:{rol:'moeder. Regelt alles, vergeet niets.',
-  kamer:{keuken:'Ik ruim hier alleen even op. Alweer.',woon:'Wie heeft al die kussens op de grond gegooid?',slaap:'Vijf minuten voor mezelf. Meer vraag ik niet.',bad:'Het enige slot in huis dat het doet.',gang:'Schoenen! Wie laat hier zijn schoenen staan?',speel:'Ik had dit vanochtend opgeruimd. Vanochtend!',serre:'Heerlijk rustig. Dat is verdacht.'},
+  kamer:{keuken:'Ik ruim hier alleen even op. Alweer.',woon:'Wie heeft al die kussens op de grond gegooid?',slaap:'Vijf minuten voor mezelf. Meer vraag ik niet.',bad:'Het enige slot in huis dat het doet.',gang:'Schoenen! Wie laat hier zijn schoenen staan?',speel:'Ik had dit vanochtend opgeruimd. Vanochtend!',serre:'Heerlijk rustig. Dat is verdacht.',zolder:'Wie heeft hier al die dozen neergezet? O. Ik.',werk:'Hier hangen al mijn lijstjes. Op kleur.',eet:'Ik dek de tafel. Niemand anders doet het.',logeer:'Schone lakens voor de gasten. Wie heeft erop gelegen?'},
   denk:['Ik heb een lijstje van verdachten. Op alfabet.','Als het stil is in huis, is er iets aan de hand.','Niemand gaat weg voordat ik dit weet.'],
   ant:['{q}, jou zocht ik net.','Voeten vegen, {q}!','{q}, wat heb je achter je rug?']},
  erik:{rol:'vader. Grapt als hij zenuwachtig is.',
-  kamer:{keuken:'Ik help mee. Ik proef.',woon:'Iemand moest de bank bewaken.',slaap:'Ik zocht sokken. Twee dezelfde, liefst.',bad:'Ik was hier schoon op tijd. Snap je? Schóón.',gang:'Ik sta hier niet in de weg, ik sta hier strategisch.',speel:'Dit kasteel is van mij. Vraag maar niet hoe lang het duurde.',serre:'Ik praat tegen de planten. Zij lachen tenminste.'},
+  kamer:{keuken:'Ik help mee. Ik proef.',woon:'Iemand moest de bank bewaken.',slaap:'Ik zocht sokken. Twee dezelfde, liefst.',bad:'Ik was hier schoon op tijd. Snap je? Schóón.',gang:'Ik sta hier niet in de weg, ik sta hier strategisch.',speel:'Dit kasteel is van mij. Vraag maar niet hoe lang het duurde.',serre:'Ik praat tegen de planten. Zij lachen tenminste.',zolder:'Ik zocht de kerstspullen. Het is juni, ik weet het.',werk:'Ik werk thuis. Vandaag vooral aan mijn moppen.',eet:'Ik test de stoelen. Deze zit goed.',logeer:'Ik logeer hier. In mijn eigen huis. Lang verhaal.'},
   denk:['Ik maak geen grapjes omdat ik zenuwachtig ben. Haha. Ha.','Ik ken een goede mop over bewijs, maar die is niet rond.','Verdacht? Ik? Ik kijk altijd zo.'],
   ant:['{q}! Precies op tijd voor mijn mop.','Ah, {q}. Jij was het. Grapje. Of niet?','Doe alsof je me niet ziet, {q}.']},
  joost:{rol:'oom. Altijd te laat, altijd trek.',
-  kamer:{keuken:'Ik ruik eten. Puur toeval dat ik hier ben.',woon:'Ik ben er net. Echt, ik ben er altijd net.',slaap:'Verkeerde deur. Maar wel lekker rustig.',bad:'Ik waste mijn handen. Waarom? Zomaar.',gang:'Ik hing mijn jas op. Een uur geleden, ja.',speel:'Ik ben scheidsrechter. Ik weet alleen niet waarvan.',serre:'Kun je hier iets van eten?'},
+  kamer:{keuken:'Ik ruik eten. Puur toeval dat ik hier ben.',woon:'Ik ben er net. Echt, ik ben er altijd net.',slaap:'Verkeerde deur. Maar wel lekker rustig.',bad:'Ik waste mijn handen. Waarom? Zomaar.',gang:'Ik hing mijn jas op. Een uur geleden, ja.',speel:'Ik ben scheidsrechter. Ik weet alleen niet waarvan.',serre:'Kun je hier iets van eten?',zolder:'Ik dacht dat hier koekjes lagen. Hier lagen geen koekjes.',werk:'Ik ben druk bezig. Met iets. Vraag niet waarmee.',eet:'Ik zit alvast klaar. Je weet maar nooit.',logeer:'Dit is mijn kamer als ik blijf slapen. Dus vaak.'},
   denk:['Het was druk onderweg. Nee, niemand vroeg het.','Is er nog iets te eten, of is dat nu bewijs?','Ik zeg niks zonder boterham.'],
   ant:['Hé {q}, heb jij iets te eten?','{q}! Ik ben er net, hoor.','Niet doorvertellen dat je me hier zag, {q}.']},
  sem:{rol:'zoon. Speurneus met notitieboekje.',
-  kamer:{keuken:'Kruimels. Ik wist het.',woon:'Ik observeer. Dat is iets anders dan zitten.',slaap:'Onder het bed ligt alleen stof. En een sok.',bad:'Vingerafdrukken op de spiegel. Van mij, denk ik.',gang:'Iedereen moet hier langs. Slim hè?',speel:'Dit is geen speelkamer. Dit is het hoofdkantoor.',serre:'Voetstappen in de aarde. Interessant.'},
+  kamer:{keuken:'Kruimels. Ik wist het.',woon:'Ik observeer. Dat is iets anders dan zitten.',slaap:'Onder het bed ligt alleen stof. En een sok.',bad:'Vingerafdrukken op de spiegel. Van mij, denk ik.',gang:'Iedereen moet hier langs. Slim hè?',speel:'Dit is geen speelkamer. Dit is het hoofdkantoor.',serre:'Voetstappen in de aarde. Interessant.',zolder:'Een geheime kamer. Perfect voor een tweede hoofdkantoor.',werk:'Ik schrijf mijn verslag. Bladzijde zeventien.',eet:'Hier zit straks iedereen. Ideaal om te verhoren.',logeer:'Een gastenkamer. Gasten zijn altijd verdacht.'},
   denk:['Ik heb al drie bladzijden vol. Met één aanwijzing.','Iedereen liegt. Behalve ik. En Bello.','Regel één van speuren: nooit je snoep neerleggen.'],
   ant:['Waar was je om half vier, {q}?','{q}, ik schrijf dit op.','Blijf daar staan, {q}. Je staat op een spoor.']},
  lotte:{rol:'dochter. Verklapt bijna alles.',
-  kamer:{keuken:'De vloer is lava, behalve deze tegel.',woon:'Ik ben een standbeeld. Standbeelden zien niks.',slaap:'Ssst, mijn knuffel slaapt.',bad:'Ik ben een zeemeermin. Meer mag ik niet zeggen.',gang:'Ik speel verstoppertje. Niemand zoekt me nog.',speel:'Welkom in mijn winkel. Alles is uitverkocht.',serre:'Dit is het oerwoud. Pas op voor oma.'},
+  kamer:{keuken:'De vloer is lava, behalve deze tegel.',woon:'Ik ben een standbeeld. Standbeelden zien niks.',slaap:'Ssst, mijn knuffel slaapt.',bad:'Ik ben een zeemeermin. Meer mag ik niet zeggen.',gang:'Ik speel verstoppertje. Niemand zoekt me nog.',speel:'Welkom in mijn winkel. Alles is uitverkocht.',serre:'Dit is het oerwoud. Pas op voor oma.',zolder:'Hier woont een spook. Hij is heel aardig.',werk:'Ik ben de baas. Iedereen is ontslagen.',eet:'Ik heb voor mijn knuffels gedekt.',logeer:'Ik ben op vakantie. In de logeerkamer.'},
   denk:['Ik weet een geheim, maar ik mag niet zeggen dat ik iets weet.','Ik ben niet klein. Ik sta ver weg.','Als ik heel stil sta, ben ik onzichtbaar.'],
   ant:['{q}, jij bent nu de draak.','Hoi {q}! Ik verklap niks!','{q}, wil je mijn geheim horen? O nee, mag niet.']},
  bello:{rol:'de hond. Weet het, maar zegt woef.',
-  kamer:{keuken:'Snuf. Snuf snuf. Er valt hier altijd iets.',woon:'Woef. Dit is mijn plek. Alles is mijn plek.',slaap:'Ik mag hier niet komen. Dus hier ben ik.',bad:'Nee. Nee nee nee. Niet in bad.',gang:'Gaan we uit? Uit? UIT?',speel:'Ik heb een bal. Pak de bal. Niet de bal pakken!',serre:'Ik heb hier iets begraven. Niet kijken.'},
+  kamer:{keuken:'Snuf. Snuf snuf. Er valt hier altijd iets.',woon:'Woef. Dit is mijn plek. Alles is mijn plek.',slaap:'Ik mag hier niet komen. Dus hier ben ik.',bad:'Nee. Nee nee nee. Niet in bad.',gang:'Gaan we uit? Uit? UIT?',speel:'Ik heb een bal. Pak de bal. Niet de bal pakken!',serre:'Ik heb hier iets begraven. Niet kijken.',zolder:'Hier ruikt het naar muis. Muis! MUIS!',werk:'Ik lig op de papieren. Dat helpt.',eet:'Onder de tafel valt het meeste. Ik wacht.',logeer:'Een bed zonder mensen. Een bed voor mij.'},
   denk:['Ik ruik wie het was. Maar niemand spreekt Hond.','Ik ben braaf. Schrijf dat op.','Kwispel. Kwispel. Verdacht geluid! O, mijn staart.'],
-  ant:['Woef! {q}! Woef!','Snuf. {q} ruikt naar koekjes.','{q}! Jij bent er! Al een hele minuut niet gezien!']}};
+  ant:['Woef! {q}! Woef!','Snuf. {q} ruikt naar koekjes.','{q}! Jij bent er! Al een hele minuut niet gezien!']},
+ kees:{rol:'opa van Daan en Fien. Leest de krant, ook die van een ander.',
+  kamer:{keuken:'Is er nog koffie? Ik vraag het voor een vriend.',woon:'Ik lees de krant. Van gisteren, maar toch.',slaap:'Ik dacht dat dit de wc was.',bad:'Een bad. Vroeger hadden wij een teil.',gang:'Ik wacht op de post. Al sinds vanochtend.',speel:'Dit speelgoed kon vroeger ook gewoon van hout.',serre:'Tomaten zou ik hier zetten. Niemand vraagt het mij.',zolder:'Zolders zijn voor herinneringen. En spinnen.',werk:'Ik heb ook een kantoor gehad. Met een echte typemachine.',eet:'Ik zit altijd aan het hoofd. Dat is gewoon zo.',logeer:'Logeren is leuk. Maar mijn eigen kussen is beter.'},
+  denk:['Ik heb in mijn leven veel gezien. Dit ook.','Ik zeg niks. Ik wacht tot iemand zich verspreekt.','Vroeger deden we dit met een vergrootglas.'],
+  ant:['Goedendag, {q}.','{q}, zet jij eens koffie.','Ah, {q}. Jij weet vast meer.']},
+ bep:{rol:'oma van Daan en Fien. Breit, en houdt alles bij.',
+  kamer:{keuken:'Er moet meer boter in. Er moet altijd meer boter in.',woon:'Ik brei. Ik hoor alles, ik brei gewoon door.',slaap:'Ik leg even een plaid over iemand heen.',bad:'Handdoeken vouw je in drieën. Niet in tweeën.',gang:'Ik tel de jassen. Er is er één te veel.',speel:'Kijk, een sokpop. Die heb ik gebreid.',serre:'Mijn plantjes doen het hier beter dan thuis.',zolder:'Hier liggen al mijn bollen wol. Alle vierhonderd.',werk:'Wat een rommel. Ik ruim niks op. Ik kijk alleen.',eet:'Neem nog een stukje. Je bent veel te mager.',logeer:'Ik heb het bed opgemaakt. Met hoekjes.'},
+  denk:['Ik brei een sjaal en ik los een zaak op. Tegelijk.','Wie mij iets vertelt, krijgt een koekje.','Ik heb het al gezien. Ik zeg alleen nog even niks.'],
+  ant:['{q}, lieverd, heb je het koud?','Hé {q}, hou jij even de wol vast?','{q}, je trui zit binnenstebuiten.']},
+ noor:{rol:'tante. Lacht hard en ziet alles.',
+  kamer:{keuken:'Ik maak even iets kleins. Voor twintig man.',woon:'Gezellig hier. Waarom is het zo stil?',slaap:'Even rust. Drie tellen. Klaar.',bad:'Hier klinkt mijn stem het mooist. Lalala.',gang:'Ik sta in de gang omdat de deur klemt. Altijd.',speel:'Ik speel mee. En ik win ook.',serre:'Al die planten. Ik praat er niet tegen, ik zing.',zolder:'Mijn oude fiets! Wat doet die hier?',werk:'Ik werk niet, ik bel. Dat is anders.',eet:'Ik heb voor iedereen gekookt. Eet het nou maar op.',logeer:'Wij slapen hier altijd. Het bed piept, maar gezellig.'},
+  denk:['Ik zeg niks. Maar ik zie alles.','Als er iets gebeurd is, hoor ik het als eerste.','Ik heb een vermoeden. En een taart in de oven.'],
+  ant:['{q}! Daar ben je!','Kom eens hier, {q}. Wat zie ik daar?','{q}, ik zag je heus wel lopen.']},
+ daan:{rol:'neef. Wil overal de snelste in zijn.',
+  kamer:{keuken:'Ik was het snelst aan tafel. Weer gewonnen.',woon:'Ik heb de bank veroverd. Die is van mij.',slaap:'Wie het eerst in bed ligt, wint. Ik win.',bad:'Ik kan drie minuten onder water. Bijna.',gang:'Ik ren hier rondjes. Ik zit op ronde twaalf.',speel:'Alles hier is van mij. Behalve dat. Dat ook.',serre:'Ik heb een rups gevonden. Hij heet Snelle Jelle.',zolder:'Op zolder kun je heel hard springen. Niet zeggen.',werk:'Ik typ heel snel. Dat het nergens op slaat maakt niet uit.',eet:'Mijn bord is al leeg. Ik was eerst.',logeer:'Ik logeer hier. Dat is net vakantie.'},
+  denk:['Ik weet wie het was. Ik weet het alleen nog niet zeker.','Als het een wedstrijd is, win ik hem.','Ik heb het als eerste gezien. Wat het ook was.'],
+  ant:['{q}, doe je mee? Ik ben al begonnen.','Wie het eerst bij de deur is, {q}!','{q}! Ik was hier eerst.']},
+ fien:{rol:'nicht. Verzamelt alles wat glimt.',
+  kamer:{keuken:'Een lepel die glimt. Die is nu van mij.',woon:'Ik zoek iets dat glimt. Er glimt hier niks.',slaap:'Onder het bed ligt een knoop. Een gouden.',bad:'Het kraantje glimt. Ik kijk alleen.',gang:'Ik heb een sleutel gevonden. Niet van mij. Nu wel.',speel:'Ik heb een schatkist. Wat erin zit is geheim.',serre:'Er zit een kever op dit blad. Hij glimt groen!',zolder:'Op zolder liggen schatten. Ik heb ze geteld.',werk:'Paperclips! Wel honderd!',eet:'Ik heb de lepels geteld. Er mist niks. Bijna niks.',logeer:'Ik slaap hier vannacht. Mijn spullen ook.'},
+  denk:['Ik verzamel aanwijzingen. En knoopjes.','Wat je vindt, mag je houden. Toch?','Ik weet iets. Het zit in mijn zak.'],
+  ant:['{q}, heb jij iets glimmends?','Kijk {q}, mijn schat!','Niet in mijn zak kijken, {q}.']}};
 const ZEGZIT={stoel:['Ik zat hier rustig op mijn stoel.','Deze stoel kraakt, maar dat heb je niet van mij.'],bank:['Eerst even zitten. Dan pas zenuwachtig worden.','Deze bank heeft al heel wat geheimen gehoord.'],bed:['Ik ging heel even liggen. Echt heel even.','Maak me wakker als het mysterie klaar is.'],kleed:['Er zit een bobbel onder dit kleed. Vreemd.','Ik sta hier maar wat op het kleed.'],bad:['Het water is nog warm. Stoor me niet.','Zelfs in bad word je hier ondervraagd.']};
 const ZENUW=['Waarom kijkt iedereen nu naar mij?','Ik weet hoe dit eruitziet. Maar het is anders.','Wie, ik? Alleen met {o}? Toevallig.','Is het hier warm, of ligt dat aan mij?'];
 const SCHULD={
@@ -353,10 +413,10 @@ const band=(p,q)=>{const P=FAM[p],Q=FAM[q],v=Q.g==='v',k=(a,b)=>v?b:a,m=P.mate;
  if(kids(p).includes(q))return k('zoon','dochter');if(sib(p).includes(q))return k('broer','zus');
  if(P.par.some(x=>FAM[x].par.includes(q)))return k('opa','oma');if(kids(p).some(x=>kids(x).includes(q)))return k('kleinzoon','kleindochter');
  if(P.par.some(x=>sib(x).includes(q)))return k('oom','tante');if(sib(p).some(x=>kids(x).includes(q)))return k('neefje','nichtje');
- if(m&&FAM[m].par.includes(q))return k('schoonvader','schoonmoeder');if(kids(p).some(x=>FAM[x].mate===q))return k('schoonzoon','schoondochter');
+ if(P.par.some(x=>sib(x).some(y=>kids(y).includes(q))))return k('neef','nicht');if(m&&FAM[m].par.includes(q))return k('schoonvader','schoonmoeder');if(kids(p).some(x=>FAM[x].mate===q))return k('schoonzoon','schoondochter');
  if(m&&sib(m).includes(q)||sib(p).some(x=>FAM[x].mate===q))return k('zwager','schoonzus');return''};
-const noem=(p,q)=>{if(!FAM[p])return FAM[q].n;const b=band(p,q);if(!b)return FAM[q].n;if(b==='hond')return'de hond';
- const uniek=Object.keys(FAM).filter(x=>x!==p&&band(p,x)===b).length===1;return(FAM[p].g==='v'?'haar ':'zijn ')+b+(uniek?'':' '+FAM[q].n)};
+const noem=(p,q,n=99)=>{if(!FAM[p])return FAM[q].n;const b=band(p,q);if(!b)return FAM[q].n;if(b==='hond')return'de hond';
+ const uniek=Object.keys(FAM).filter(x=>x!==p&&mee(x,n)&&band(p,x)===b).length===1;return(FAM[p].g==='v'?'haar ':'zijn ')+b+(uniek?'':' '+FAM[q].n)};
 const roep=(p,q)=>{const b=band(p,q),n=FAM[q].n;return FAM[p].dog?n:b==='vader'?'pap':b==='moeder'?'mam':b==='opa'||b==='oma'?b:b==='oom'||b==='tante'?b+' '+n:n};
 /* ---------- puzzelmaker en oplosser ---------- */
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -365,7 +425,7 @@ const naast=(G,c,f)=>[[0,1],[1,0],[0,-1],[-1,0]].some(([a,b])=>{const y=R(G,c)+a
 const DIR={N:['noordelijker',(G,a,b)=>R(G,b)-R(G,a),'rij'],Z:['zuidelijker',(G,a,b)=>R(G,a)-R(G,b),'rij'],O:['oostelijker',(G,a,b)=>C(G,a)-C(G,b),'kolom'],W:['westelijker',(G,a,b)=>C(G,b)-C(G,a),'kolom']};
 const RAND={N:['noordelijkste rij',(G,c)=>R(G,c)===0],Z:['zuidelijkste rij',(G,c)=>R(G,c)===G.n-1],O:['oostelijkste kolom',(G,c)=>C(G,c)===G.n-1],W:['westelijkste kolom',(G,c)=>C(G,c)===0]};
 const test=(G,k,a,b)=>{switch(k.t){case'room':return G.kam[a]===k.v;case'of':return k.v.includes(G.kam[a]);case'on':return G.meub[a]?.k===k.v;case'next':return naast(G,a,k.v);case'rand':return RAND[k.v][1](G,a);case'same':return G.kam[a]===G.kam[b];case'dir':return DIR[k.v][1](G,a,b)>0;case'adj':return DIR[k.v][1](G,a,b)===1}};
-const tekst=(G,k)=>{const p=G.ids[k.p],o=!FAM[p],q=k.q!=null&&noem(p,G.ids[k.q]),kn=i=>ROOM[G.kamers[i].t].n;
+const tekst=(G,k)=>{const p=G.ids[k.p],o=!FAM[p],q=k.q!=null&&noem(p,G.ids[k.q],G.n),kn=i=>ROOM[G.kamers[i].t].n;
  switch(k.t){case'room':return(o?'stond in ':'was in ')+kn(k.v);case'of':return(o?'stond in ':'was in ')+k.v.map(kn).join(' of in ');case'on':return o?'stond '+ZIT[k.v][1]:ZIT[k.v][0];
  case'next':return'stond direct naast een '+k.v;case'rand':return'stond in de '+RAND[k.v][0];case'same':return'was in dezelfde kamer als '+q;
  case'dir':return'stond '+DIR[k.v][0]+' dan '+q;case'adj':return`stond precies één ${DIR[k.v][2]} ${DIR[k.v][0]} dan ${q}`}};
@@ -390,7 +450,7 @@ const streep=(G,ks,S,stop)=>{const n=G.n,o=G.o,bi=ks.filter(k=>k.q!=null);let ch
  return S.every(s=>s.length===1)};
 const maak=(seed,zk)=>{const n=zk.lv,obj=zk.ty==='bij'?zk.x:null,np=obj?n-1:n,nodig=zk.ty==='kamer'?zk.x:THUIS[zk.x],r=rnd(seed),pick=a=>a[r()*a.length|0],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  for(let poging=0;poging<4000;poging++){
-  const fl=r()<.5,fy=r()<.5,tp=r()<.5,ty=mix(Object.keys(ROOM)),G={n,np,o:obj?n-1:-1,obj,zk,kam:[],meub:{}},vorm=pick(PLAN[n]);
+  const fl=r()<.5,fy=r()<.5,tp=r()<.5,ty=mix(Object.keys(ROOM).filter(k=>!(ROOM[k].v>n))),G={n,np,o:obj?n-1:-1,obj,zk,kam:[],meub:{}},vorm=pick(PLAN[n]);
   if(nodig&&ty.indexOf(nodig)>=vorm.length){const a=ty.indexOf(nodig),b=r()*vorm.length|0;[ty[a],ty[b]]=[ty[b],ty[a]]}
   G.kamers=vorm.map(([y,x,h,w],i)=>{if(fl)x=n-x-w;if(fy)y=n-y-h;if(tp)[y,x,h,w]=[x,y,w,h];return{t:ty[i],y,x,h,w}});
   G.kamers.forEach((k,i)=>{for(let y=0;y<k.h;y++)for(let x=0;x<k.w;x++)G.kam[(k.y+y)*n+k.x+x]=i});
@@ -400,10 +460,10 @@ const maak=(seed,zk)=>{const n=zk.lv,obj=zk.ty==='bij'?zk.x:null,np=obj?n-1:n,no
     const y=R(G,c)-k.y,x=C(G,c)-k.x,o=[];y===0&&o.push(0);x===k.w-1&&o.push(1);y===k.h-1&&o.push(2);x===0&&o.push(3);G.meub[c]={k:s,d:pick(o)}}});
   G.vrij=G.kam.map((_,c)=>c).filter(c=>!G.meub[c]||ZIT[G.meub[c].k]);
   if(THUIS[zk.x]&&zk.ty!=='kamer'&&!Object.values(G.meub).some(m=>m.k===zk.x))continue;
-  G.ids=[...mix(Object.keys(FAM).filter(i=>!(zk.niet||[]).includes(i)&&(i!=='bello'||zk.hond))).slice(0,np),...(obj?[obj]:[])];
+  G.ids=[...mix(Object.keys(FAM).filter(i=>!(zk.niet||[]).includes(i)&&(i!=='bello'||zk.hond)&&mee(i,n))).slice(0,np),...(obj?[obj]:[])];
   let sol=null;for(let t=0;t<60&&!sol;t++){const p=mix([...Array(n).keys()]),s=p.map((x,y)=>y*n+x);if(!s.every(c=>G.vrij.includes(c)))continue;const m=mix(s);if(m.slice(0,np).filter((_,i)=>isDader(G,m,i)).length===1)sol=m}
   if(!sol)continue;G.sol=sol;G.dader=sol.slice(0,np).findIndex((_,i)=>isDader(G,sol,i));
-  const gew={5:{room:3,of:1,on:3,next:3,rand:1,same:2,dir:1,adj:1},6:{room:1.5,of:2,on:2,next:3,rand:1,same:3,dir:2,adj:2},7:{room:.8,of:2,on:1.5,next:3,rand:1,same:3,dir:3,adj:2}}[n];
+  const gew={5:{room:3,of:1,on:3,next:3,rand:1,same:2,dir:1,adj:1},6:{room:1.5,of:2,on:2,next:3,rand:1,same:3,dir:2,adj:2},7:{room:.8,of:2,on:1.5,next:3,rand:1,same:3,dir:3,adj:2}}[n]||{room:.8,of:2,on:1.5,next:3,rand:1,same:3,dir:3,adj:2.5};
   const bak=i=>{const a=[],c=sol[i],ob=i===G.o,add=(t,v,q)=>{if(!obj&&i===G.dader&&t===({kamer:'room',op:'on',naast:'next'})[zk.ty]&&(t==='room'||v===zk.x))return;a.push({p:i,t,v,q})};if(!ob)add('room',G.kam[c]);
    if(!ob){const b=pick(G.kamers.map((_,j)=>j).filter(j=>j!==G.kam[c]));add('of',mix([G.kam[c],b]))}
    if(G.meub[c])add('on',G.meub[c].k);for(const f of new Set(Object.values(G.meub).map(m=>m.k)))if(naast(G,c,f))add('next',f);
@@ -434,8 +494,8 @@ const ding=()=>Z.n,kaal=()=>Z.n.replace(/^(de|het) /,'');
 const regel=()=>Z.ty==='bij'?`was alleen in de kamer met ${Z.n}`:Z.ty==='kamer'?`was in ${ROOM[Z.x].n}`:Z.ty==='op'?ZIT[Z.x][0]:`stond direct naast een ${Z.x}`;
 let mt;const zeg=(t,ms=4200)=>{$('#msg').textContent=t;$('#msg').classList.remove('uit');clearTimeout(mt);teken();mt=setTimeout(()=>{$('#msg').classList.add('uit');teken()},ms)};
 const ZAADJE=id=>[...id].reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,7);
-const laad=(z,nieuwHuis)=>{if(G&&S)stil();const o=!nieuwHuis&&opslag.st[z.id];Z={...z,seed:nieuwHuis?Math.random()*1e9|0:o?o.seed:ZAADJE(z.id)};G=maak(Z.seed,Z);S=o?o.S:{p:Array(G.n).fill(-1),nt:G.ids.map(()=>({})),h:[],klaar:0,t:nieuwHuis?Date.now():0};
- sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=0;cam.p=cam.tp=.92;$('#plan').setAttribute('aria-pressed','false');
+const laad=(z,nieuwHuis)=>{if(G&&S)stil();const o=!nieuwHuis&&opslag.st[z.id];Z={...z,seed:nieuwHuis?Math.random()*1e9|0:o?o.seed:ZAADJE(z.id)};G=maak(Z.seed,Z);boom(G.n>7);S=o?o.S:{p:Array(G.n).fill(-1),nt:G.ids.map(()=>({})),h:[],klaar:0,t:nieuwHuis?Date.now():0};
+ sel=Math.max(0,S.p.indexOf(-1));zwaai={};fout=[];hintStap=null;cursor=-1;anim={};cam.y=cam.ty=0;cam.p=cam.tp=.92;cam.z=1;cam.zx=cam.zy=0;$('#zin').hidden=$('#zuit').hidden=G.n<8;$('#plan').setAttribute('aria-pressed','false');
  $('#titel').textContent=$('#dt').textContent=Z.t;$('#doel').textContent=`Gezocht: wie als enige ${regel().replace('was alleen in','in')}${Z.ty==='bij'?' was':''}`;
  $('#ds').textContent=`${Z.s} De dader is de enige die ${regel().replace(/^was alleen in (.*)$/,'alleen in $1 was').replace(/^was (in .*)$/,'$1 was').replace(/^(zat|lag|stond) (.*)$/,'$2 $1')}.`;
  $('#doel').textContent='Gezocht: '+$('#ds').textContent.slice(Z.s.length+1).replace('De dader is de enige die ','wie als enige ').replace('wie als enige alleen in','wie alleen in').replace(/\.$/,'');
@@ -510,7 +570,7 @@ const ui=()=>{const ch=$('#chips'),intro=!S.klaar&&!S.start&&!S.p.some(c=>c>=0)&
  $('#alle').innerHTML=G.ids.map((_,i)=>`<li${fout.some(k=>k.p===i)?' class="fout"':''}>${clueHTML(i)}</li>`).join('');
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));teken()};
 /* ---------- tekenen ---------- */
-const cv=$('#cv'),X=cv.getContext('2d'),cam={y:0,p:.92,ty:0,tp:.92};let W=0,H=0,sc=40,ox=0,oy=0,anim={},schud=null,drag=null,raf=0,zwaai={};
+const cv=$('#cv'),X=cv.getContext('2d'),cam={y:0,p:.92,ty:0,tp:.92,z:1,zx:0,zy:0};let W=0,H=0,sc=40,ox=0,oy=0,anim={},schud=null,drag=null,raf=0,zwaai={};
 const zacht=(h,m=.2,w=.14)=>{const v=parseInt(h.slice(1),16),c=[v>>16,v>>8&255,v&255],g=c[0]*.3+c[1]*.59+c[2]*.11;return'#'+c.map(x=>Math.round((x+(g-x)*m)*(1-w)+255*w).toString(16).padStart(2,'0')).join('')};
 const mengsel=(h,k)=>{const v=parseInt(h.slice(1),16),f=i=>{const c=v>>i&255;return Math.round(k<0?c*(1+k):c+(255-c)*k)};return`rgb(${f(16)},${f(8)},${f(0)})`};
 const VLOER={};for(const[k,v]of Object.entries(ROOM))VLOER[k]={a:zacht(v.a,.22,.2),b:zacht(v.b,.22,.2),w:zacht(v.w,.3,.22),bord:mengsel(zacht(v.w,.2,0),-.42)};
@@ -641,7 +701,10 @@ const teken=()=>{if(!raf)raf=requestAnimationFrame(beeld)};
 const beeld=now=>{raf=0;if(!W||!G)return;let nog=0;const rust=matchMedia('(prefers-reduced-motion:reduce)').matches,kn=rust?1:.16;
  for(const[a,b]of[['y','ty'],['p','tp']]){const d=cam[b]-cam[a];if(Math.abs(d)>.002){cam[a]+=d*kn;nog=1}else cam[a]=cam[b]}
  const rest=cam.y-Math.round(cam.y/(Math.PI/2))*Math.PI/2,n=G.n,ab=Math.abs(Math.cos(cam.y))+Math.abs(Math.sin(cam.y)),sp=Math.sin(cam.p),cp=Math.cos(cam.p);
- sc=Math.min((W-28)/(n*ab+.3),(H-66)/(n*ab*sp+.95*cp+.35));ox=W/2;oy=H/2-20+.36*cp*sc;
+ sc=Math.min((W-28)/(n*ab+.3),(H-66)/(n*ab*sp+.95*cp+.35))*cam.z;
+ // ingezoomd: niet verder schuiven dan tot de rand van het huis
+ {const bx=Math.max(0,(n*ab+.3)*sc/2-(W-28)/2),by=Math.max(0,(n*ab*sp+.95*cp+.35)*sc/2-(H-66)/2);cam.zx=Math.max(-bx,Math.min(bx,cam.zx));cam.zy=Math.max(-by,Math.min(by,cam.zy))}
+ ox=W/2+cam.zx;oy=H/2-20+.36*cp*sc+cam.zy;
  const D=devicePixelRatio||1;X.setTransform(D,0,0,D,0,0);X.clearRect(0,0,W,H);
  // grondplaat
  X.save();X.globalAlpha=.22;vlak(X,[P(-.1,-.1,-.42),P(n+.3,-.1,-.42),P(n+.3,n+.35,-.42),P(-.1,n+.35,-.42)],'#2a0414');X.restore();doos(-.12,-.12,-.22,n+.12,n+.12,0,'#fff3ec');
@@ -701,14 +764,24 @@ const kompas=()=>{const x=36,y=H-36,a=cam.y,k=getComputedStyle(document.body).co
 /* ---------- bediening ---------- */
 const prik=(x,y)=>{const u=(x-ox)/sc,v=(y-oy)/(sc*Math.sin(cam.p)),c=Math.cos(cam.y),s=Math.sin(cam.y),a=Math.floor(u*c+v*s+G.n/2),b=Math.floor(-u*s+v*c+G.n/2);return a>=0&&b>=0&&a<G.n&&b<G.n?b*G.n+a:-1};
 const figuur=(x,y)=>{for(const[a,b,rx,ry,c]of[...raak].reverse())if(((x-a)/rx)**2+((y-b)/ry)**2<1)return c;return-1};
+// Zoomen rond punt (px,py) op het scherm: wat daar staat, blijft daar staan
+const zoom=(r,px=W/2,py=H/2)=>{const z=Math.max(1,Math.min(4,cam.z*r));r=z/cam.z;if(Math.abs(r-1)<1e-4)return;const b=H/2-20;cam.zx+=(px-ox)*(1-r);cam.zy=py-(py-oy)*r-b-(oy-b-cam.zy)*r;cam.z=z;if(z===1)cam.zx=cam.zy=0;teken()};
+const vinger=new Map();let knijp=null;
+const knijpStand=()=>{const[a,b]=[...vinger.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;vinger.set(e.pointerId,plek(e));if(vinger.size===2){knijp=knijpStand();if(drag){drag=null;$('#bels').classList.remove('sleep')}pt=null;teken()}},true);
+addEventListener('pointermove',e=>{if(!vinger.has(e.pointerId))return;vinger.set(e.pointerId,plek(e));if(knijp&&vinger.size===2){const k=knijpStand();cam.zx+=k.x-knijp.x;cam.zy+=k.y-knijp.y;if(knijp.d>20)zoom(k.d/knijp.d,k.x,k.y);knijp=k;teken()}},true);
+const vingerWeg=e=>{vinger.delete(e.pointerId);if(vinger.size<2)knijp=null};addEventListener('pointerup',vingerWeg,true);addEventListener('pointercancel',vingerWeg,true);
+cv.addEventListener('wheel',e=>{if(!G||G.n<8)return;e.preventDefault();const[x,y]=plek(e);zoom(e.deltaY<0?1.15:1/1.15,x,y)},{passive:false});
+$('#zin').onclick=()=>zoom(1.6);$('#zuit').onclick=()=>zoom(1/1.6);
 let pt=null;const plek=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 const sleep=e=>{if(!drag.weg){drag.weg=1;stilVan(drag.i);$('#bels').classList.add('sleep')}const[x,y]=plek(e),lift=e.pointerType==='touch'?34:8;drag.x=x;drag.y=y-lift;drag.c=y-lift<0||y>H?-1:prik(x,y-lift);teken()};
-cv.onpointerdown=e=>{actief=performance.now();if(pt)return;const[x,y]=plek(e),f=S.klaar?-1:figuur(x,y);pt={id:e.pointerId,x,y,f,t:'cv',ty:cam.ty,tp:cam.tp};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+cv.onpointerdown=e=>{actief=performance.now();if(pt||knijp)return;const[x,y]=plek(e),f=S.klaar?-1:figuur(x,y);pt={id:e.pointerId,x,y,f,t:'cv',ty:cam.ty,tp:cam.tp,zx:cam.zx,zy:cam.zy};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
 $('#chips').onpointerdown=e=>{const b=e.target.closest('button');if(b&&!pt&&!S.klaar)pt={id:e.pointerId,x:e.clientX,y:e.clientY,i:+b.dataset.i,t:'chip'}};
 addEventListener('pointermove',e=>{if(!pt||e.pointerId!==pt.id)return;if(drag)return sleep(e);
  if(pt.t==='chip'){if(pt.y-e.clientY>12||e.pointerType==='mouse'&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>12){sel=pt.i;ui();drag={i:pt.i,c:-1,x:-99,y:-99};sleep(e)}return}
  const[x,y]=plek(e),dx=x-pt.x,dy=y-pt.y;if(!pt.w&&Math.hypot(dx,dy)<8)return;pt.w=1;
  if(pt.f>=0){const i=S.p.indexOf(pt.f);sel=i;ui();drag={i,c:-1};return sleep(e)}
+ if(cam.z>1.01){cam.zx=pt.zx+dx;cam.zy=pt.zy+dy;return teken()}
  cam.y=cam.ty=0;cam.p=cam.tp=Math.max(.74,Math.min(Math.PI/2,pt.tp+dy*.006));$('#plan').setAttribute('aria-pressed',cam.tp>1.5);teken()});
 let slik=0;
 const los=e=>{if(!pt||e.pointerId!==pt.id)return;const q=pt;pt=null;if(drag){const d=drag;drag=null;$('#bels').classList.remove('sleep');slik=q.t==='chip'?performance.now():0;if(e.type==='pointercancel')return teken();if(d.c>=0)plaats(d.i,d.c);else if(S.p[d.i]>=0){plaats(d.i,-1);zeg(`${Naam(d.i)} is van het bord.`)}else teken();return}
@@ -720,9 +793,9 @@ $('#plan').onclick=()=>{const top=cam.tp<1.5;cam.tp=top?Math.PI/2:.92;cam.ty=0;$
 $('#undo').onclick=()=>{stil();const h=S.h.pop();if(!h)return zeg('Er is niets om terug te draaien.',2000);[S.p,S.nt]=JSON.parse(h);fout=[];hintStap=null;ui();bewaar()};
 $('#hint').onclick=hint;
 $('#wis').onclick=()=>{stil();if(!S.p.some(c=>c>=0)&&!S.nt.some(o=>Object.keys(o).length))return;snap();S.p.fill(-1);S.nt=S.nt.map(()=>({}));fout=[];hintStap=null;sel=0;ui();bewaar();zeg('Het huis is leeg. Met de pijl terug haal je alles weer op.')};
-$('#slot').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)return wijs(+b.dataset.w);if(b.id==='start'){if(sel<0)sel=Math.max(0,S.p.indexOf(-1));S.start=1;S.t=Date.now();ui();bewaar();return zeg(`Sleep ${naam(sel)} het huis in, of tik op een tegel.`,5000)}
+$('#slot').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)return wijs(+b.dataset.w);if(b.id==='start'){if(sel<0)sel=Math.max(0,S.p.indexOf(-1));S.start=1;S.t=Date.now();ui();bewaar();return zeg(`Sleep ${naam(sel)} het huis in, of tik op een tegel.${G.n>7?' Met + en − zoom je in, of knijp met twee vingers.':''}`,G.n>7?7000:5000)}
  if(b.id==='nog'){laad(zaakVan(Z.id),1);return}if(b.id==='alz')return thuis();
- const l=ZAAK.filter(z=>z.lv===Z.lv),k=l.findIndex(z=>z.id===Z.id),rest=[...l.slice(k+1),...l.slice(0,k)],v=rest.find(z=>!opslag.op[z.id]);if(v)laad(v);else thuis()};
+ const l=ZAAK.filter(z=>NIV(z.lv)===NIV(Z.lv)),k=l.findIndex(z=>z.id===Z.id),rest=[...l.slice(k+1),...l.slice(0,k)],v=rest.find(z=>!opslag.op[z.id]);if(v)laad(v);else thuis()};
 const zaakVan=id=>ZAAK.find(z=>z.id===id);
 /* ---------- geluid: alles ter plekke gemaakt, geen bestanden ---------- */
 let ac=null;const TOON={riet:430,henk:190,karin:360,erik:220,joost:260,sem:520,lotte:620,bello:150};
@@ -736,14 +809,14 @@ const klink={tik:id=>{if(id==='bello')return blaf();const b=TOON[id];if(!b){toon
 const geluidknop=()=>{$('#geluid').setAttribute('aria-pressed',!opslag.stil);$('#geluid span').textContent=opslag.stil?'Geluid uit':'Geluid aan'};
 $('#geluid').onclick=()=>{opslag.stil=!opslag.stil;bewaar();geluidknop();klink.klaar()};
 /* ---------- prijzenkast ---------- */
-const nOp=(lv,b)=>ZAAK.filter(z=>(!lv||z.lv===lv)&&(!b||BASIS.has(z.id))&&opslag.op[z.id]).length;
+const nOp=(lv,b)=>ZAAK.filter(z=>(!lv||NIV(z.lv)===lv)&&(!b||BASIS.has(z.id))&&opslag.op[z.id]).length;
 const PRIJS=[['eerste','koek','Eerste speurwerk','Los je eerste zaak op',()=>nOp()>0],['alleen','hoed','Zonder hulp','Los een zaak op zonder hint',()=>!S.hi],['raak','telefoon','Meteen raak','Wijs de dader in één keer aan',()=>!S.mis],['snel','wekker','Snelle speurder','Los een zaak op binnen drie minuten',()=>S.tijd&&S.tijd<180],
- ['hond','worst','Toch de hond','Betrap Bello',()=>G.ids[G.dader]==='bello'],['groep','brief','Niemand is veilig','Betrap iedereen een keer, ook Bello',()=>Object.keys(FAM).every(k=>opslag.wie?.[k])],['lv5','jas','Huisgenoot','Alle 10 makkelijke zaken',()=>nOp(5,1)>9],['lv6','schaar','Familierechercheur','Alle 10 gemiddelde zaken',()=>nOp(6,1)>9],['lv7','sleutel','Hoofd van de familie','Alle 10 pittige zaken',()=>nOp(7,1)>9],
+ ['hond','worst','Toch de hond','Betrap Bello',()=>G.ids[G.dader]==='bello'],['groep','brief','Niemand is veilig','Betrap iedereen een keer, ook Bello',()=>Object.keys(FAM).filter(k=>!FAM[k].v).every(k=>opslag.wie?.[k])],['lv5','jas','Huisgenoot','Alle 10 makkelijke zaken',()=>nOp(5,1)>9],['lv6','schaar','Familierechercheur','Alle 10 gemiddelde zaken',()=>nOp(6,1)>9],['lv7','sleutel','Hoofd van de familie','Alle 10 pittige zaken',()=>nOp(7,1)>9],['lv8','kroon','Meester van het huis','Alle 10 zeer ervaren zaken',()=>nOp(8,1)>9],
  ['tien','beker','Vaste speurder','Los 10 zaken op',()=>nOp()>=10],['alles','medaille','Meesterspeurder',`Los alle ${BASIS.size} zaken op`,()=>nOp(0,1)>=BASIS.size],['bliksem','bliksem','Bliksemspeurder','Los een pittige zaak op binnen vijf minuten',()=>Z.lv===7&&S.tijd>0&&S.tijd<300],
  ['smet','ster','Smetteloos','Los een pittige zaak op zonder hint en wijs meteen de goede aan',()=>Z.lv===7&&!S.hi&&!S.mis],['vroeg','zon','Vroege vogel','Los een zaak op vóór acht uur ’s ochtends',()=>{const u=new Date().getHours();return u>=5&&u<8}],
  ['uil','uil','Nachtuil','Los een zaak op na tien uur ’s avonds',()=>{const u=new Date().getHours();return u>=22||u<4}],['trouw','kalender','Trouwe speurder','Los op zeven verschillende dagen een zaak op',()=>Object.keys(opslag.dagen||{}).length>=7]];
 // deze kun je ook zonder net opgeloste zaak nagaan, bijvoorbeeld na het samenvoegen van twee toestellen
-const TEL=['eerste','groep','lv5','lv6','lv7','tien','alles','trouw'];
+const TEL=['eerste','groep','lv5','lv6','lv7','lv8','tien','alles','trouw'];
 const prijzen=tel=>{opslag.prijs??={};const nw=PRIJS.filter(([k,,,,f])=>!opslag.prijs[k]&&(!tel||TEL.includes(k))&&f());nw.forEach(x=>opslag.prijs[x[0]]=1);if(nw.length){bewaar();if(!tel)setTimeout(()=>zeg(`Prijs verdiend: ${enz(nw.map(x=>x[2]))}`,6000),900)}};
 const kastje=()=>{const a=opslag.prijs||{};$('#prijzen h2').textContent=`Prijzenkast, ${Object.keys(a).length} van ${PRIJS.length}`;$('#prijs').innerHTML=PRIJS.map(([k,,t,u])=>`<figure${a[k]?' class="op"':''}><canvas width="168" height="168"></canvas><figcaption><b>${t}</b>${u}</figcaption></figure>`).join('');[...$('#prijs').children].forEach((f,i)=>plaat(f.firstChild.getContext('2d'),PRIJS[i][1],30,30,108))};
 // speeltijd telt alleen als het huis echt in beeld is
@@ -775,14 +848,14 @@ const groet=()=>{const u=new Date().getHours(),g=u<6?'Goedenacht':u<12?'Goedemor
 let lvOpen=null,lvA=[],lvTo=0;
 const bezigZ=z=>{const o=opslag.st[z.id]?.S;return!!o&&o.klaar!==2&&(o.klaar===1||o.p.some(c=>c>=0))};
 const rustig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const rooster=(c,n)=>{const g=c.getContext('2d'),w=c.width,m=w*.1,k=(w-2*m)/n,f=Object.values(FAM).map(f=>f.c),p=[[1,3,0,4,2],[1,3,5,0,2,4],[2,5,1,4,0,6,3]][n-5];
+const rooster=(c,n)=>{const g=c.getContext('2d'),w=c.width,m=w*.1,k=(w-2*m)/n,f=Object.values(FAM).map(f=>f.c),p=[[1,3,0,4,2],[1,3,5,0,2,4],[2,5,1,4,0,6,3],[3,6,0,5,2,7,1,4]][n-5];
  g.clearRect(0,0,w,w);for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=(x+y)%2?'rgba(217,130,153,.45)':'rgba(217,130,153,.25)';g.beginPath();g.roundRect(m+x*k+1.5,m+y*k+1.5,k-3,k-3,k*.2);g.fill()}
  p.forEach((x,y)=>{g.fillStyle=f[y%f.length];g.beginPath();g.arc(m+(x+.5)*k,m+(y+.5)*k,k*.33,0,7);g.fill()})};
-const kaarten=()=>{$('#nivo').innerHTML=[5,6,7].map(n=>{const l=ZAAK.filter(z=>z.lv===n&&BASIS.has(z.id)),x=ZAAK.filter(z=>z.lv===n&&!BASIS.has(z.id)),o=l.filter(z=>opslag.op[z.id]).length,b=ZAAK.filter(z=>z.lv===n&&bezigZ(z)).length;
+const kaarten=()=>{$('#nivo').innerHTML=[5,6,7,8].map(n=>{const l=ZAAK.filter(z=>NIV(z.lv)===n&&BASIS.has(z.id)),x=ZAAK.filter(z=>NIV(z.lv)===n&&!BASIS.has(z.id)),o=l.filter(z=>opslag.op[z.id]).length,b=ZAAK.filter(z=>NIV(z.lv)===n&&bezigZ(z)).length;
  return`<button type="button" data-lv="${n}" aria-expanded="false" aria-controls="lijst"><span class="x" aria-hidden="true">×</span><canvas width="168" height="168" aria-hidden="true"></canvas><b>${LVN[n][0]}</b><span class="mt">${LVN[n][1]}</span><span class="bar"><i style="width:${o*100/l.length}%"></i></span><small>${o} van ${l.length} opgelost</small>${x.length?`<small class="pkn">+ pakket: ${x.filter(z=>opslag.op[z.id]).length} van ${x.length}</small>`:''}${b?`<small class="bz">${b} bezig</small>`:''}</button>`}).join('');
  document.querySelectorAll('#nivo canvas').forEach((c,i)=>rooster(c,i+5))};
 const zetNivo=()=>{const N=$('#nivo');N.classList.toggle('open',!!lvOpen);for(const b of N.children){const d=+b.dataset.lv===lvOpen;b.setAttribute('aria-expanded',d);b.hidden=!!lvOpen&&!d;b.classList.remove('weg');b.removeAttribute('style');b.removeAttribute('aria-hidden')}};
-const zaken=()=>{$('#lijst').innerHTML=ZAAK.filter(z=>z.lv===lvOpen).map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span>${z.pk?'<em class="pkm">Uit je pakket</em>':''}<b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('')+pkKaarten(lvOpen);
+const zaken=()=>{$('#lijst').innerHTML=ZAAK.filter(z=>NIV(z.lv)===lvOpen).map(z=>{const o=opslag.st[z.id]?.S,k=o&&!o.klaar?o.p.filter(c=>c>=0).length:0,kl=opslag.op[z.id];return`<button type="button" data-z="${z.id}"${kl?' class="op"':''}><canvas width="216" height="216"></canvas><span>${z.pk?'<em class="pkm">Uit je pakket</em>':''}<b>${z.t}</b>${z.v}<small>${o&&o.klaar===1?'Wijs de dader nog aan':k?`Bezig, ${k} van ${z.lv} geplaatst`:kl?'Opgelost. Tik voor een nieuw huis':'Nieuw'}</small></span></button>`}).join('')+pkKaarten(lvOpen);
  document.querySelectorAll('#lijst button').forEach(b=>b.dataset.pk?pkPlaatje(b.firstChild):prop(b.firstChild,b.dataset.z))};
 const stopNivo=()=>{lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);zetNivo();if(!lvOpen&&$('#lijst').firstChild)zaken()};
 const kiesNivo=n=>{stopNivo();if(!n&&!lvOpen)return;const N=$('#nivo'),B=[...N.children],plek=B.map(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight]),oud=lvOpen,rust=rustig();
@@ -799,12 +872,12 @@ const kiesNivo=n=>{stopNivo();if(!n&&!lvOpen)return;const N=$('#nivo'),B=[...N.c
   [...L.children].forEach((b,j,a)=>lvA.push(b.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px)'}],{duration:180,delay:Math.min(a.length-1-j,6)*18,easing:'ease-in',fill:'forwards'})));
   lvTo=setTimeout(()=>{[...L.children].forEach(b=>b.getAnimations().forEach(a=>a.cancel()));zaken()},T*.75)}};
 const thuis=()=>{groet();const terug=$('#home').hidden&&Z;if(G&&S)stil();$('#home').hidden=false;$('#dossier').classList.remove('open');
- if(terug)lvOpen=Z.lv;else if(lvOpen==null){const b=ZAAK.filter(bezigZ).sort((a,c)=>(opslag.st[c.id].S.t||0)-(opslag.st[a.id].S.t||0))[0];lvOpen=b?b.lv:0}
+ if(terug)lvOpen=NIV(Z.lv);else if(lvOpen==null){const b=ZAAK.filter(bezigZ).sort((a,c)=>(opslag.st[c.id].S.t||0)-(opslag.st[a.id].S.t||0))[0];lvOpen=b?NIV(b.lv):0}
  lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);kaarten();zetNivo();zaken();kastje();geluidknop();gezin();rang();pkBanier();pkHaal()};
 $('#nivo').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('weg'))return;const n=+b.dataset.lv;kiesNivo(n===lvOpen?0:n)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lvOpen&&!$('#home').hidden&&$('#poort').hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))kiesNivo(0)});
 $('#lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pk)return pkOpen(b.dataset.pk);pkMeld=[];const z=zaakVan(b.dataset.z);laad(z,opslag.st[z.id]?.S.klaar===2)};
-$('#verras').onclick=()=>{const l=ZAAK.filter(z=>z.lv===(lvOpen||opslag.lv||5));laad(kies1(l),1)};
+$('#verras').onclick=()=>{const l=ZAAK.filter(z=>NIV(z.lv)===(lvOpen||opslag.lv||5));laad(kies1(l),1)};
 $('#huis').onclick=thuis;
 // het gezin op de voorkant
 let gt=0;const gezin=()=>{clearTimeout(gt);const c=$('#gezin');if($('#home').hidden||!c.clientWidth)return;const D=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,rust=matchMedia('(prefers-reduced-motion:reduce)').matches,t=performance.now();if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D)}
@@ -821,10 +894,12 @@ $('#open').onclick=()=>{$('#dossier').classList.add('open');$('#dossier').scroll
 cv.onkeydown=e=>{const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(d){e.preventDefault();if(cursor<0)cursor=0;else{const y=Math.max(0,Math.min(G.n-1,R(G,cursor)+d[0])),x=Math.max(0,Math.min(G.n-1,C(G,cursor)+d[1]));cursor=y*G.n+x}teken()}else if((e.key==='Enter'||e.key===' ')&&cursor>=0){e.preventDefault();tik(cursor)}};
 cv.onblur=teken;
 const maat=new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;const D=devicePixelRatio||1;cv.width=W*D;cv.height=H*D;if(G)beeld(performance.now())});maat.observe(cv);
-// stamboom
-{const T={riet:[90,44],henk:[190,44],joost:[60,134],karin:[160,134],erik:[260,134],sem:[160,222],lotte:[260,222],bello:[326,222]};
- $('#boom').innerHTML=`<path d="M90 44H190M140 44V90M60 130V90H160V130M160 134H260M210 134V178M160 222V178H260V222"/>`+Object.entries(T).map(([k,[x,y]])=>`<foreignObject x="${x-26}" y="${y-32}" width="52" height="52"><canvas data-b="${k}" width="156" height="156" style="width:52px;height:52px;display:block"></canvas></foreignObject><text x="${x}" y="${y+33}">${FAM[k].n}</text>`).join('');
- document.querySelectorAll('[data-b]').forEach(c=>pop(c.getContext('2d'),78,138,FAM[c.dataset.b].dog?180:150/FAM[c.dataset.b].h**.5,.92,c.dataset.b))}
+// stamboom: klein voor de gewone huizen, groot (met de familie van Noor) vanaf 8 bij 8
+let boomNu='';const boom=groot=>{if(boomNu===(groot?'g':'k'))return;boomNu=groot?'g':'k';const T=groot?{kees:[40,44],bep:[130,44],riet:[260,44],henk:[360,44],noor:[60,134],joost:[160,134],karin:[310,134],erik:[410,134],daan:[60,222],fien:[160,222],sem:[310,222],lotte:[410,222],bello:[476,222]}:{riet:[90,44],henk:[190,44],joost:[60,134],karin:[160,134],erik:[260,134],sem:[160,222],lotte:[260,222],bello:[326,222]};
+ const b=$('#boom');b.setAttribute('viewBox',groot?'0 0 510 268':'0 0 360 268');
+ b.setAttribute('aria-label',groot?'Stamboom: Riet en Henk zijn de ouders van Joost en Karin. Kees en Bep zijn de ouders van Noor. Joost en Noor zijn de ouders van Daan en Fien. Karin en Erik zijn de ouders van Sem en Lotte. Bello is de hond.':'Stamboom: Riet en Henk zijn de ouders van Karin en Joost. Karin en Erik zijn de ouders van Sem en Lotte. Bello is de hond.');
+ b.innerHTML=`<path d="${groot?'M40 44H130M85 44V90H60V130M260 44H360M310 44V90M160 130V90H310V130M60 134H160M110 134V178M60 222V178H160V222M310 134H410M360 134V178M310 222V178H410V222':'M90 44H190M140 44V90M60 130V90H160V130M160 134H260M210 134V178M160 222V178H260V222'}"/>`+Object.entries(T).map(([k,[x,y]])=>`<foreignObject x="${x-26}" y="${y-32}" width="52" height="52"><canvas data-b="${k}" width="156" height="156" style="width:52px;height:52px;display:block"></canvas></foreignObject><text x="${x}" y="${y+33}">${FAM[k].n}</text>`).join('');
+ b.querySelectorAll('[data-b]').forEach(c=>pop(c.getContext('2d'),78,138,FAM[c.dataset.b].dog?180:150/FAM[c.dataset.b].h**.5,.92,c.dataset.b))};boom(0);
 $('#spul').innerHTML=Object.keys(HOOG).map(k=>`<figure><canvas width="216" height="216" data-k="${k}"></canvas>${k}<small>${ZIT[k]?'mag je op':'niet op staan'}</small></figure>`).join('');document.querySelectorAll('#spul canvas').forEach(c=>icoon(c,c.dataset.k));
 /* ---------- alleen op de website: app op het beginscherm, offline, terugknop ---------- */
 const appModus=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;let vraag=null;

@@ -112,7 +112,7 @@ const tabel=(el,kol,rijen,start)=>{
  el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const n=b.dataset.k;if(n===k)af=!af;else{k=n;af=kol.find(c=>c.k===n).g}teken();el.querySelector(`button[data-k="${n}"]`).focus()});
  return teken;
 };
-const LV={5:'Makkelijk',6:'Gemiddeld',7:'Pittig'};
+const LV={5:'Makkelijk',6:'Gemiddeld',7:'Pittig',8:'Zeer ervaren 8x8',9:'Zeer ervaren 9x9',10:'Zeer ervaren 10x10',12:'Zeer ervaren 12x12'};
 const zaakTabel=tabel($('#zaken'),[
  {k:'lv',t:'Niveau',f:v=>`<span class="lv" title="${LV[v]||v}">${LV[v]||v}</span>`},{k:'titel',t:'Zaak',f:(v,x)=>esc(v)+(x.pakket?` <span class="lv" title="Uit een pakket">${esc(x.pakket)}</span>`:'')},
  {k:'spelers',t:'Opgelost',g:1,f:getal},{k:'gemTijd',t:'Gem. tijd',g:1,f:duur},{k:'zonderHint',t:'Zonder hint',g:1,f:pct},{k:'raak',t:'Meteen raak',g:1,f:pct}],()=>data.zaken,['lv',false]);
