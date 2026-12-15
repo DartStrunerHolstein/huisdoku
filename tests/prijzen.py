@@ -1,7 +1,7 @@
 """Beste tijden per zaak, speeldagen, de nieuwe prijzen en de ranglijst (die laatste met een nagebootste server)."""
 import json
 from playwright.sync_api import sync_playwright
-from hulp import Server, account, klaar, pagina, zet_neer
+from hulp import Server, account, klaar, pagina, zet_neer, niveau
 
 fouten, s = [], Server(8773).aan()
 
@@ -29,7 +29,7 @@ try:
         account(pg)
 
         # 1. een zaak oplossen vult uit en dagen, en die gaan mee naar de server
-        pg.click('[data-z="koek"]'); pg.click("#start"); pg.wait_for_timeout(1300); zet_neer(pg); pg.wait_for_timeout(300)
+        niveau(pg, 5); pg.click('[data-z="koek"]'); pg.click("#start"); pg.wait_for_timeout(1300); zet_neer(pg); pg.wait_for_timeout(300)
         pg.click(f'[data-w="{pg.evaluate("huisdoku.G.dader")}"]')
         d = o(pg)
         u = d.get("uit", {}).get("koek", {})
@@ -69,7 +69,9 @@ try:
         d = o(pg)
         check(d["uit"].get("melk") == {"t": 321, "z": 0, "r": 1} and "2026-03-04" in d["dagen"], f"oude opgeloste zaak wordt aangevuld: {d['uit'].get('melk')}")
 
-        # 4. ranglijst: de echte server heeft hem nog niet (404) en dan blijft het netjes
+        # 4. ranglijst: als de server even faalt, blijft het netjes
+        pg.route('**/api/ranglijst', lambda r: r.fulfill(status=500, content_type='application/json', body='{"fout":"stuk"}'))
+        pg.reload(); pg.wait_for_timeout(1500)
         check(pg.locator("#rang table").count() == 0 and "ranglijst" in pg.inner_text("#rangl").lower(), f"zonder ranglijst op de server een vriendelijke regel: {pg.inner_text('#rangl')}")
         check(pg.locator("#rangzie").is_hidden(), "schakelaar verborgen zonder ranglijst")
 
