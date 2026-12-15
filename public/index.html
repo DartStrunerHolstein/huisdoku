@@ -110,6 +110,16 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 #prijzen{margin-top:30px}#prijs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px 16px;margin-top:12px}
 #prijs figure{margin:0;display:flex;gap:12px;align-items:center}#prijs canvas{flex:none;width:56px;height:56px;border-radius:50%;background:var(--card);filter:grayscale(1);opacity:.5}#prijs .op canvas{background:var(--hot);filter:none;opacity:1}
 #prijs figcaption{font-size:14px;line-height:1.3;color:var(--soft)}#prijs b{display:block;font-size:16px;color:var(--ink)}
+#rang{margin-top:30px;max-width:720px}#rangl{margin-top:12px;background:var(--card);border-radius:18px;padding:6px}
+#rangl table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums}
+#rangl th,#rangl td{padding:9px 6px;text-align:right;white-space:nowrap;font-weight:400}#rangl thead th{font-size:13px;font-weight:600;color:var(--soft);padding-top:6px;padding-bottom:6px}
+#rangl td:first-child,#rangl thead th:first-child{text-align:center;width:2.4em}#rangl td:first-child{font-weight:800;color:var(--soft)}#rangl tr.ik>td:first-child{color:var(--on)}#rangl td:nth-child(4){font-weight:800}
+#rangl th:nth-child(2){text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere;font-weight:600}#rangl thead th:nth-child(2){font-weight:600}
+#rangl tbody tr+tr>*{border-top:1px solid light-dark(#f3d3dc,#6d2745)}#rangl small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+#rangl tr.ik>*{background:var(--hot);color:var(--on);border-top-color:transparent}#rangl tr.ik small{color:var(--on)}#rangl tr.ik>:first-child{border-radius:10px 0 0 10px}#rangl tr.ik>:last-child{border-radius:0 10px 10px 0}#rangl tr.ik+tr>*{border-top-color:transparent}
+#rangl tr.gat td{text-align:center!important;color:var(--soft);padding:0;line-height:1}#rangl p{margin:8px 8px 6px;color:var(--soft);font-size:14px}
+#rangzie{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;font-weight:600;cursor:pointer}#rangzie input{flex:none;width:22px;height:22px;margin:0;accent-color:#b3164f}#zichtzeg{display:block;font-size:14px;color:var(--soft)}
+#rang details{max-width:60ch}#rang summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#rang details p{margin:0 0 8px;font-size:15px}
 #app{margin-top:16px;background:var(--hot);color:var(--on);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}#app canvas{flex:none;width:84px;height:84px}#app p{margin:0 0 10px}#app button{background:#430b22;color:#fff}
 #geluid{display:flex;align-items:center;gap:8px;margin:26px auto 0}#geluid svg{margin:0}#geluid[aria-pressed=false]{opacity:.65}
 @media(min-width:860px){#lijst button{padding:14px}}
@@ -118,6 +128,8 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <div id="kies"><div id="nivo" role="group" aria-label="Kies een niveau"></div><div id="lijst"></div><button type="button" id="verras">Verras me met een zaak</button>
 <section id="app" hidden><canvas width="216" height="216"></canvas><div><h2>Huisdoku als app</h2><p></p><button type="button" id="zetop">Zet op beginscherm</button></div></section>
 <section id="prijzen"><h2></h2><div id="prijs"></div></section>
+<section id="rang"><h2>Ranglijst</h2><div id="rangl"></div><label id="rangzie" hidden><input type="checkbox" id="zicht" checked>Laat mij zien op de ranglijst</label><small id="zichtzeg" role="status"></small>
+<details><summary>Hoe tellen de punten?</summary><p>Elke opgeloste zaak telt één keer: makkelijk 10 punten, gemiddeld 15, pittig 20. Lukte het een keer zonder hint, dan komen er 5 bij. Wees je meteen de goede aan, nog eens 5.</p><p>De tijd is je beste tijd per zaak, bij elkaar opgeteld. Alleen ingelogde spelers zien de ranglijst.</p></details></section>
 <section id="app2"><h2>Je account</h2><p id="accstat"></p><div class="rij"><button type="button" id="uit">Uitloggen</button><button type="button" id="weg">Account verwijderen</button></div>
 <form id="wegvak" hidden novalidate><p>Je account en al je voortgang verdwijnen. Dit kan niet ongedaan worden gemaakt.</p><label>Je wachtwoord<input type="password" id="wegww" autocomplete="current-password"></label><p class="fout" role="alert" hidden></p><div class="rij"><button style="background:#c3122f;color:#fff">Definitief verwijderen</button><button type="button" id="tochniet">Toch niet</button></div></form></section>
 <button type="button" id="geluid" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg><span></span></button></div></div>
@@ -145,7 +157,7 @@ h1{font:800 20px/1.05 'Comic Relief',Inter,sans-serif;margin:0}#doel{margin:3px 
 <label class="r"><input type="checkbox" id="toon">Wachtwoord tonen</label>
 <button class="ga" id="pga">Inloggen</button><button type="button" class="stil" id="vergeten">Wachtwoord vergeten</button></form>
 <div class="blok" id="codevak" hidden><h2>Bewaar je herstelcode</h2><p>Hiermee kom je weer binnen als je je wachtwoord vergeet. We vragen geen e-mailadres, dus zonder deze code kunnen we je niet zomaar helpen. Maak een schermafbeelding of schrijf hem op.</p><div id="code"></div><button type="button" class="stil" id="kopie">Kopieer de code</button><button type="button" class="ga" id="bewaard">Ik heb hem bewaard</button></div>
-<details><summary>Wat bewaren we van je?</summary><p>Je spelersnaam, een onleesbare afdruk van je wachtwoord en herstelcode, je voortgang en wanneer je voor het laatst speelde.</p><p>Geen e-mailadres, geen reclame en geen volgcookies. Er is één cookie, en die houdt je ingelogd.</p><p>Je kunt je account altijd zelf verwijderen. In reservekopieën verdwijnt het binnen 14 dagen dat er een nieuwe kopie wordt gemaakt. De hostingpartij houdt tijdelijk technische logbestanden bij.</p><p>De letters van deze site zijn Comic Relief en Inter, vrij te gebruiken onder de <a href="letters/LICENTIE.txt" style="color:inherit">Open Font License</a>.</p></details></div>
+<details><summary>Wat bewaren we van je?</summary><p>Je spelersnaam, een onleesbare afdruk van je wachtwoord en herstelcode, je voortgang en wanneer je voor het laatst speelde. Bij je voortgang horen ook je prijzen, je beste tijd per opgeloste zaak, of je daarbij een hint nam of eerst de verkeerde aanwees, en de dagen waarop je een zaak oploste.</p><p>Andere ingelogde spelers zien op de ranglijst je spelersnaam, punten, opgeloste zaken, speeltijd en hoeveel prijzen je hebt. Dat kun je uitzetten op de beginpagina.</p><p>Geen e-mailadres, geen reclame en geen volgcookies. Er is één cookie, en die houdt je ingelogd.</p><p>Je kunt je account altijd zelf verwijderen. In reservekopieën verdwijnt het binnen 14 dagen dat er een nieuwe kopie wordt gemaakt. De hostingpartij houdt tijdelijk technische logbestanden bij.</p><p>De letters van deze site zijn Comic Relief en Inter, vrij te gebruiken onder de <a href="letters/LICENTIE.txt" style="color:inherit">Open Font License</a>.</p></details></div>
 <aside id="dossier"><button id="dicht" type="button">Terug naar het huis</button>
 <section><h2 id="dt"></h2><p id="ds"></p></section>
 <section id="verh"><h2>Jouw verhaal tot nu toe</h2><p></p></section>
@@ -231,7 +243,14 @@ parfum:'r 24 44 52 46 12 #ff9dbb|r 40 28 20 17 3 #ffd02e|c 84 24 4 #ff9dbb|c 92 
 snoep:'p M32_50L8_32V68Z #35b5a8|p M68_50L92_32V68Z #35b5a8|c 50 50 24 #ff6b7d|l M40_34Q54_50_40_66 #ffffff 5|l M54_30Q68_50_54_70 #ffffff 5',
 bezem:'l M76_8L50_54 #c47a40 7|p M36_44L64_60L50_92Q24_86_14_66Z #ffd02e|l M37_60L27_76 #c98a00 3|l M46_65L38_84 #c98a00 3|c 78 84 4 #b99|c 88 76 3 #b99',
 sleutel:'l M44_46L84_86 #ffd02e 10|l M70_72L80_62 #ffd02e 9|l M80_82L90_72 #ffd02e 9|c 32 34 22 #ffd02e|c 28 30 8 #fff6f8',
-pan:'l M66_62L94_78 #7d4521 10|c 42 48 34 #47323d|c 42 48 25 #f3b45a|c 36 42 6 #d98d35|c 51 55 5 #d98d35|r 35 38 14 12 3 #ffe98a'};
+pan:'l M66_62L94_78 #7d4521 10|c 42 48 34 #47323d|c 42 48 25 #f3b45a|c 36 42 6 #d98d35|c 51 55 5 #d98d35|r 35 38 14 12 3 #ffe98a',
+beker:'l M30_26Q8_26_12_44Q16_58_34_56 #f39a1e 6|l M70_26Q92_26_88_44Q84_58_66_56 #f39a1e 6|p M24_14H76V36Q76_64_50_66Q24_64_24_36Z #f39a1e|r 43 64 14 12 2 #c47a40|r 28 76 44 14 4 #7d4521|l M36_24V40 #ffe98a 5|r 40 80 20 6 2 #ffe98a',
+medaille:'p M28_6H46L60_42H42Z #4a86e8|p M72_6H54L40_42H58Z #e2453f|c 50 64 28 #f39a1e|c 50 64 18 #ffe98a|p M50_52L54_60L62_61L56_66L58_74L50_70L42_74L44_66L38_61L46_60Z #f39a1e',
+bliksem:'p M60_4L20_56H46L34_96L82_38H56L70_4Z #4a86e8|l M56_14L44_40 #8fd4f5 4|c 18 22 4 #ffffff|c 86 74 4 #ffffff|c 82 16 3 #ffffff',
+ster:'p M50_8L61_36L91_38L67_57L75_88L50_71L25_88L33_57L9_38L39_36Z #ffffff|p M50_24L56_40L72_41L59_51L63_67L50_58L37_67L41_51L28_41L44_40Z #ff9dbb|c 44 44 3.5 #ffffff|l M84_8V22 #3a0a1e 3|l M77_15H91 #3a0a1e 3|l M14_70V82 #3a0a1e 3|l M8_76H20 #3a0a1e 3',
+zon:'l M50_8V22 #3a0a1e 4|l M18_22L27_32 #3a0a1e 4|l M82_22L73_32 #3a0a1e 4|l M4_48H16 #3a0a1e 4|l M84_48H96 #3a0a1e 4|c 50 62 28 #ff8a3d|c 42 52 4 #ffd02e|r 4 62 92 28 8 #3fb35d|l M20_76H44 #2f9a4d 4|l M56_82H82 #2f9a4d 4',
+uil:'p M24_34L26_8L44_22Z #a86d48|p M76_34L74_8L56_22Z #a86d48|r 20 16 60 76 28 #a86d48|r 33 52 34 34 16 #f3d3a6|c 37 40 12 #ffffff|c 63 40 12 #ffffff|c 38 41 5 #3a0a1e|c 62 41 5 #3a0a1e|p M45_50H55L50_59Z #ffd02e|l M28_92H44 #ff8a3d 4|l M56_92H72 #ff8a3d 4',
+kalender:'r 12 18 76 74 9 #ffffff|r 12 18 76 22 9 #e2453f|l M32_8V26 #3a0a1e 6|l M68_8V26 #3a0a1e 6|c 27 54 5 #3fb35d|c 42 54 5 #3fb35d|c 58 54 5 #3fb35d|c 73 54 5 #3fb35d|c 27 74 5 #3fb35d|c 42 74 5 #3fb35d|c 58 74 5 #3fb35d|c 73 74 5 #f3c6d2'};
 const BEKEN={riet:['Nou vooruit, lieverd.','Je hebt goed opgelet.'],henk:['Hm. Vroeger kwam ik hiermee weg.','Ik hoopte dat jullie het vergeten waren.'],karin:['Goed. Maar dit blijft binnen de familie.','Ja. Ik. En ik heb er geen spijt van.'],erik:['Haha. Ha. Oké.','Mag ik eerst een grapje maken? Nee?'],joost:['Ik kan het uitleggen. Min of meer.','Oké, oké. Maar ik was er net!'],sem:['Een goede speurneus erkent zijn fouten.','Ik heb het zelf al opgeschreven.'],lotte:['Ik zei toch dat ik een geheim had!','Ik kon het bijna niet meer binnenhouden.']};
 const ROOM={
  keuken:{n:'de keuken',a:'#bfe6e2',b:'#eef9f7',pat:'ruit',w:'#57a8a3',f:['koelkast','fornuis','tafel'],z:['stoel']},
@@ -358,7 +377,13 @@ const maak=(seed,zk)=>{const n=zk.lv,obj=zk.ty==='bij'?zk.x:null,np=obj?n-1:n,no
   for(const k of[...ks])if(ks.filter(x=>x.p===k.p).length>1||k.p===G.o){const z=ks.filter(x=>x!==k);if(streep(G,z,begin(G,z)))ks.splice(ks.indexOf(k),1)}
   G.ks=ks.sort((a,b)=>a.p-b.p);G.ks.forEach(k=>k.s=tekst(G,k));return G}};
 /* ---------- spelstand ---------- */
-let sleutel='famdoku2',naBewaren=()=>{},opslag={};const haalOp=()=>{try{opslag=JSON.parse(localStorage[sleutel]||'{}')}catch(e){opslag={}}opslag.st??={};opslag.op??={}};haalOp();
+let sleutel='famdoku2',naBewaren=()=>{},opslag={};
+// Per opgeloste zaak: beste tijd t (seconden), z = ooit zonder hint, r = ooit meteen de goede aangewezen. En de dagen waarop iets is opgelost.
+const dagVan=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const kortDagen=()=>{for(const d of Object.keys(opslag.dagen).sort().slice(0,-400))delete opslag.dagen[d]};
+const noteer=(id,s,t)=>{const e=opslag.uit[id]||{},n=Math.round(+s.tijd||0),o=e.t>0?e.t:0;opslag.uit[id]={t:n>0&&(!o||n<o)?n:o,z:!s.hi||e.z?1:0,r:!s.mis||e.r?1:0};if(t>0){opslag.dagen[dagVan(t)]=1;kortDagen()}};
+const vulUit=()=>{for(const[k,v]of Object.entries(opslag.st))if(v?.S?.klaar===2&&!opslag.uit[k]&&ZAAK.some(z=>z.id===k))noteer(k,v.S,v.S.t)};
+const haalOp=()=>{try{opslag=JSON.parse(localStorage[sleutel]||'{}')}catch(e){opslag={}}opslag.st??={};opslag.op??={};opslag.uit??={};opslag.dagen??={};vulUit()};haalOp();
 opslag.st??={};opslag.op??={};
 let G,S,Z,sel=0,mode='zet',fout=[],hintStap=null,cursor=-1;
 const bewaar=()=>{if(S){opslag.nu=Z.id;opslag.st[Z.id]={seed:Z.seed,S}}try{localStorage[sleutel]=JSON.stringify(opslag)}catch(e){}naBewaren()};
@@ -428,7 +453,7 @@ const hint=()=>{if(S.klaar)return;S.hi=1;const mis=S.p.findIndex((c,i)=>c>=0&&c!
  if(hintStap!=null&&S.p[hintStap.i]<0){sel=hintStap.i;hintStap.toon=1;ui();return zeg('Kijk naar de oplichtende tegel.')}
  const K=begin(G,G.ks);S.p.forEach((c,i)=>{if(c>=0)K[i]=[c]});let i=-1;streep(G,G.ks,K,s=>(i=s.findIndex((x,j)=>x.length===1&&S.p[j]<0))>=0);if(i<0)i=S.p.indexOf(-1);
  if(i<0)return;hintStap={i};sel=i;ui();zeg(`Voor ${naam(i)} blijft er nu maar één tegel over. Tik nog eens voor de plek.`,6000)};
-const wijs=i=>{const id=G.ids[i];if(i===G.dader){S.klaar=2;opslag.op[Z.id]=(opslag.op[Z.id]||0)+1;S.t=Date.now();(opslag.wie??={})[id]=1;bewaar();ui();klink.feest();prijzen();const t=performance.now();G.ids.forEach((_,j)=>zwaai[j]=t+j*90);stil();praat([{i,t:FAM[id].dog?'Woef?':'Goed dan. Ik was het.'}]);return}
+const wijs=i=>{const id=G.ids[i];if(i===G.dader){S.klaar=2;opslag.op[Z.id]=(opslag.op[Z.id]||0)+1;S.t=Date.now();noteer(Z.id,S,S.t);rangNa=1;(opslag.wie??={})[id]=1;bewaar();ui();klink.feest();prijzen();const t=performance.now();G.ids.forEach((_,j)=>zwaai[j]=t+j*90);stil();praat([{i,t:FAM[id].dog?'Woef?':'Goed dan. Ik was het.'}]);return}
  const k=ROOM[G.kamers[G.kam[S.p[i]]].t].n,a=bij(S.p[i]).filter(j=>j!==i);S.mis=1;klink.fout();zeg(`${Naam(i)} heeft een alibi.`,2500);stil();praat([{i,t:FAM[id].dog?`Grr. Ik was in ${k}. Ruik maar.`:a.length?`Ik? Ik was in ${k}. Vraag maar aan ${roep(id,G.ids[a[0]])}!`:G.o>=0?`Ik was in ${k}. Alleen, ja. Maar zonder ${kaal()}!`:`Ik was in ${k}. Helemaal alleen, en helemaal onschuldig!`}])};
 const hoofd=s=>s[0].toUpperCase()+s.slice(1);
 const clueHTML=i=>{const l=G.ks.filter(k=>k.p===i).map(k=>k.s);if(i===G.o)l.push((FAM[G.ids[i]]?'was':'stond')+' in een kamer met precies één ander: de dader');return`<b>${Naam(i)}</b> ${l.join(', en ')}.`};
@@ -635,11 +660,36 @@ $('#geluid').onclick=()=>{opslag.stil=!opslag.stil;bewaar();geluidknop();klink.k
 /* ---------- prijzenkast ---------- */
 const nOp=lv=>ZAAK.filter(z=>(!lv||z.lv===lv)&&opslag.op[z.id]).length;
 const PRIJS=[['eerste','koek','Eerste speurwerk','Los je eerste zaak op',()=>nOp()>0],['alleen','hoed','Zonder hulp','Los een zaak op zonder hint',()=>!S.hi],['raak','telefoon','Meteen raak','Wijs de dader in één keer aan',()=>!S.mis],['snel','wekker','Snelle speurder','Los een zaak op binnen drie minuten',()=>S.tijd&&S.tijd<180],
- ['hond','worst','Toch de hond','Betrap Bello',()=>G.ids[G.dader]==='bello'],['groep','brief','Niemand is veilig','Betrap iedereen een keer, ook Bello',()=>Object.keys(FAM).every(k=>opslag.wie?.[k])],['lv5','jas','Huisgenoot','Alle 10 makkelijke zaken',()=>nOp(5)>9],['lv6','schaar','Familierechercheur','Alle 10 gemiddelde zaken',()=>nOp(6)>9],['lv7','sleutel','Hoofd van de familie','Alle 10 pittige zaken',()=>nOp(7)>9]];
-const prijzen=()=>{opslag.prijs??={};const nw=PRIJS.filter(([k,,,,f])=>!opslag.prijs[k]&&f());nw.forEach(x=>opslag.prijs[x[0]]=1);if(nw.length){bewaar();setTimeout(()=>zeg(`Prijs verdiend: ${enz(nw.map(x=>x[2]))}`,6000),900)}};
+ ['hond','worst','Toch de hond','Betrap Bello',()=>G.ids[G.dader]==='bello'],['groep','brief','Niemand is veilig','Betrap iedereen een keer, ook Bello',()=>Object.keys(FAM).every(k=>opslag.wie?.[k])],['lv5','jas','Huisgenoot','Alle 10 makkelijke zaken',()=>nOp(5)>9],['lv6','schaar','Familierechercheur','Alle 10 gemiddelde zaken',()=>nOp(6)>9],['lv7','sleutel','Hoofd van de familie','Alle 10 pittige zaken',()=>nOp(7)>9],
+ ['tien','beker','Vaste speurder','Los 10 zaken op',()=>nOp()>=10],['alles','medaille','Meesterspeurder',`Los alle ${ZAAK.length} zaken op`,()=>nOp()>=ZAAK.length],['bliksem','bliksem','Bliksemspeurder','Los een pittige zaak op binnen vijf minuten',()=>Z.lv===7&&S.tijd>0&&S.tijd<300],
+ ['smet','ster','Smetteloos','Los een pittige zaak op zonder hint en wijs meteen de goede aan',()=>Z.lv===7&&!S.hi&&!S.mis],['vroeg','zon','Vroege vogel','Los een zaak op vóór acht uur ’s ochtends',()=>{const u=new Date().getHours();return u>=5&&u<8}],
+ ['uil','uil','Nachtuil','Los een zaak op na tien uur ’s avonds',()=>{const u=new Date().getHours();return u>=22||u<4}],['trouw','kalender','Trouwe speurder','Los op zeven verschillende dagen een zaak op',()=>Object.keys(opslag.dagen||{}).length>=7]];
+// deze kun je ook zonder net opgeloste zaak nagaan, bijvoorbeeld na het samenvoegen van twee toestellen
+const TEL=['eerste','groep','lv5','lv6','lv7','tien','alles','trouw'];
+const prijzen=tel=>{opslag.prijs??={};const nw=PRIJS.filter(([k,,,,f])=>!opslag.prijs[k]&&(!tel||TEL.includes(k))&&f());nw.forEach(x=>opslag.prijs[x[0]]=1);if(nw.length){bewaar();if(!tel)setTimeout(()=>zeg(`Prijs verdiend: ${enz(nw.map(x=>x[2]))}`,6000),900)}};
 const kastje=()=>{const a=opslag.prijs||{};$('#prijzen h2').textContent=`Prijzenkast, ${Object.keys(a).length} van ${PRIJS.length}`;$('#prijs').innerHTML=PRIJS.map(([k,,t,u])=>`<figure${a[k]?' class="op"':''}><canvas width="168" height="168"></canvas><figcaption><b>${t}</b>${u}</figcaption></figure>`).join('');[...$('#prijs').children].forEach((f,i)=>plaat(f.firstChild.getContext('2d'),PRIJS[i][1],30,30,108))};
 // speeltijd telt alleen als het huis echt in beeld is
 setInterval(()=>{if(S&&!S.klaar&&S.start&&$('#home').hidden&&!document.hidden)S.tijd=(S.tijd||0)+1},1000);
+/* ---------- ranglijst: komt van de server, hooguit eens per 20 seconden opnieuw ---------- */
+let rangD=null,rangT=0,rangVan='',rangNa=0,rangBezig=false,rangTekst='';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const duur=t=>{t=+t||0;if(t<=0)return'–';const m=Math.max(1,Math.round(t/60));return m<60?`${m} min`:`${m/60|0} u${m%60?` ${m%60} min`:''}`};
+const rangRij=(r,plek)=>{const n=Math.max(0,r.prijzen|0);return`<tr${r.ik?' class="ik"':''}><td>${plek??'–'}</td><th scope="row">${esc(r.naam)}${n?`<small>${n} ${n===1?'prijs':'prijzen'}</small>`:''}</th><td>${r.zaken|0}</td><td>${r.punten|0}</td><td>${duur(r.tijd)}</td></tr>`};
+const rangToon=()=>{const d=rangD,v=$('#rangl');$('#rangzie').hidden=!d;if(!d){v.innerHTML=`<p>${rangTekst}</p>`;return}
+ const l=d.lijst,ik=d.ik&&typeof d.ik==='object'?d.ik:{},tot=d.totaal|0,weg=ik.zichtbaar===false;let h=l.map((r,i)=>rangRij(r,i+1)).join('');
+ if(!l.some(r=>r.ik)&&ik.naam)h+=(l.length?'<tr class="gat"><td colspan="5">⋮</td></tr>':'')+rangRij({...ik,ik:1},ik.plek);
+ v.innerHTML=(h?`<table><thead><tr><th scope="col" aria-label="Plek">#</th><th scope="col">Speurder</th><th scope="col">Zaken</th><th scope="col">Punten</th><th scope="col">Tijd</th></tr></thead><tbody>${h}</tbody></table>`:'')+
+  `<p>${weg?'Je staat nu niet op de ranglijst. Anderen zien jou niet.':!l.length?'Nog niemand op de lijst. Los een zaak op en sta bovenaan.':tot>l.length?`De beste ${l.length} van ${tot} speurders.`:`${tot} ${tot===1?'speurder':'speurders'} op de lijst.`}</p>`;
+ $('#zicht').checked=!weg};
+const rang=async()=>{if(!speler){rangD=null;rangVan='';rangTekst='Log in om de ranglijst te zien.';return rangToon()}
+ if(rangVan!==speler){rangD=null;rangT=0;rangVan=speler}
+ if(rangBezig||Date.now()-rangT<20000&&!(rangNa&&!vies))return rangToon();
+ rangBezig=true;rangNa=0;if(!rangD){rangTekst='Even kijken wie er bovenaan staat…';rangToon()}const wie=speler;
+ try{const d=await vraagApi('GET','ranglijst');if(!d||!Array.isArray(d.lijst))throw{};if(wie===speler)rangD={...d,lijst:d.lijst.filter(r=>r&&typeof r==='object')}}
+ catch(e){if(wie===speler){rangD=null;rangTekst=e.code===401?'Log opnieuw in om de ranglijst te zien.':e.net?'De ranglijst zie je als je online bent.':'De ranglijst lukt nu even niet. Probeer het straks nog eens.'}}
+ finally{rangBezig=false;rangT=Date.now()}if(wie===speler)rangToon()};
+$('#zicht').onchange=async()=>{const b=$('#zicht'),w=b.checked;b.disabled=true;$('#zichtzeg').textContent='';
+ try{const r=await vraagApi('POST','zichtbaar',{zichtbaar:w});b.checked=r.zichtbaar!==false;rangT=0;rang()}catch(e){b.checked=!w;$('#zichtzeg').textContent=e.net?'Dat lukt alleen met internet.':'Dat lukte niet. Probeer het zo nog eens.'}finally{b.disabled=false}};
 /* ---------- startpagina ---------- */
 const prop=(c,id)=>{const g=c.getContext('2d'),w=c.width;if(!PLAAT[id])id=zaakVan(id).x;g.clearRect(0,0,w,w);if(PLAAT[id])plaat(g,id,w*.06,w*.06,w*.88);else pop(g,w/2,w*(id==='taart'?.72:.84),w*(id==='taart'?1.3:1.25),.92,id)};
 const groet=()=>{const u=new Date().getHours(),g=u<6?'Goedenacht':u<12?'Goedemorgen':u<18?'Goedemiddag':'Goedenavond';$('#groet').textContent=g+(speler?', '+speler:'')+'!'};
@@ -672,7 +722,7 @@ const kiesNivo=n=>{stopNivo();if(!n&&!lvOpen)return;const N=$('#nivo'),B=[...N.c
   lvTo=setTimeout(()=>{[...L.children].forEach(b=>b.getAnimations().forEach(a=>a.cancel()));zaken()},T*.75)}};
 const thuis=()=>{groet();const terug=$('#home').hidden&&Z;if(G&&S)stil();$('#home').hidden=false;$('#dossier').classList.remove('open');
  if(terug)lvOpen=Z.lv;else if(lvOpen==null){const b=ZAAK.filter(bezigZ).sort((a,c)=>(opslag.st[c.id].S.t||0)-(opslag.st[a.id].S.t||0))[0];lvOpen=b?b.lv:0}
- lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);kaarten();zetNivo();zaken();kastje();geluidknop();gezin()};
+ lvA.forEach(a=>a.cancel());lvA=[];clearTimeout(lvTo);kaarten();zetNivo();zaken();kastje();geluidknop();gezin();rang()};
 $('#nivo').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('weg'))return;const n=+b.dataset.lv;kiesNivo(n===lvOpen?0:n)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lvOpen&&!$('#home').hidden&&$('#poort').hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))kiesNivo(0)});
 $('#lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=zaakVan(b.dataset.z);laad(z,opslag.st[z.id]?.S.klaar===2)};
@@ -714,28 +764,32 @@ const vraagApi=async(m,p,b,ms=9000)=>{const a=new AbortController(),t=setTimeout
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 // Van twee toestellen: alles wat opgelost of verdiend is blijft, en per zaak telt de laatste zet
 const voegSamen=d=>{if(!d||typeof d!=='object')return;for(const[k,v]of Object.entries(d.op||{}))if(zaakVan(k))opslag.op[k]=Math.max(opslag.op[k]||0,+v||0);for(const n of['prijs','wie'])if(d[n])opslag[n]={...d[n],...opslag[n]};opslag.lv??=d.lv;
- for(const[k,v]of Object.entries(d.st||{})){const z=zaakVan(k),s=v?.S;if(!z||!s||!Array.isArray(s.p)||s.p.length!==z.lv||!Array.isArray(s.nt)||!Number.isInteger(v.seed)||!s.p.every(c=>Number.isInteger(c)&&c>=-1&&c<z.lv**2))continue;if(S&&Z?.id===k&&$('#home').hidden)continue;const e=opslag.st[k];if(!e||(s.t||0)>(e.S.t||0))opslag.st[k]={seed:v.seed,S:{...s,h:[]}}}};
-const pakket=()=>({op:opslag.op,prijs:opslag.prijs,wie:opslag.wie,lv:opslag.lv,st:Object.fromEntries(Object.entries(opslag.st).filter(([,v])=>v.S.t).map(([k,v])=>{const{h,bk,...s}=v.S;return[k,{seed:v.seed,S:s}]}))});
+ for(const[k,v]of Object.entries(d.st||{})){const z=zaakVan(k),s=v?.S;if(!z||!s||!Array.isArray(s.p)||s.p.length!==z.lv||!Array.isArray(s.nt)||!Number.isInteger(v.seed)||!s.p.every(c=>Number.isInteger(c)&&c>=-1&&c<z.lv**2))continue;if(S&&Z?.id===k&&$('#home').hidden)continue;const e=opslag.st[k];if(!e||(s.t||0)>(e.S.t||0))opslag.st[k]={seed:v.seed,S:{...s,h:[]}}}
+ const heel=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m;opslag.uit??={};opslag.dagen??={};
+ if(d.uit&&typeof d.uit==='object')for(const[k,v]of Object.entries(d.uit)){if(!zaakVan(k)||!v||typeof v!=='object')continue;const e=opslag.uit[k],a=heel(v.t,1e7)?v.t:0,z=heel(v.z,1)?v.z:0,r=heel(v.r,1)?v.r:0;if(!e){if(a||z||r)opslag.uit[k]={t:a,z,r};continue}opslag.uit[k]={t:a&&e.t>0?Math.min(a,e.t):a||(e.t>0?e.t:0),z:e.z||z?1:0,r:e.r||r?1:0}}
+ if(d.dagen&&typeof d.dagen==='object'&&!Array.isArray(d.dagen))for(const k of Object.keys(d.dagen))if(/^\d{4}-\d\d-\d\d$/.test(k))opslag.dagen[k]=1;
+ kortDagen();vulUit();prijzen(1)};
+const pakket=()=>({op:opslag.op,prijs:opslag.prijs,wie:opslag.wie,lv:opslag.lv,uit:opslag.uit,dagen:opslag.dagen,st:Object.fromEntries(Object.entries(opslag.st).filter(([,v])=>v.S.t).map(([k,v])=>{const{h,bk,...s}=v.S;return[k,{seed:v.seed,S:s}]}))});
 const stat=t=>$('#accstat').textContent=speler?`Je speelt als ${speler}. ${t}`:'';
 const zetRev=n=>{rev=n;ls(sleutel+':rev',n)};
-const stuur=async()=>{dt=0;if(!speler||bezig||!vies)return;bezig=true;vies=false;try{for(let i=0;i<4;i++){try{zetRev((await vraagApi('PUT','stand',{rev,data:pakket()})).rev);stat('Je voortgang is bewaard.');break}catch(e){if(e.code!==409)throw e;voegSamen(e.data);zetRev(e.rev)}}}
+const stuur=async()=>{dt=0;if(!speler||bezig||!vies)return;bezig=true;vies=false;try{for(let i=0;i<4;i++){try{zetRev((await vraagApi('PUT','stand',{rev,data:pakket()})).rev);stat('Je voortgang is bewaard.');if(rangNa&&!$('#home').hidden)rang();break}catch(e){if(e.code!==409)throw e;voegSamen(e.data);zetRev(e.rev)}}}
  catch(e){vies=true;if(e.code===401)return poort('in','Log opnieuw in om verder te spelen.');stat('Geen verbinding. Je voortgang staat op dit toestel en gaat later mee.');clearTimeout(dt);dt=setTimeout(stuur,20000)}finally{bezig=false;if(speler){ls(sleutel+':vies',vies?1:null);if(vies&&!dt)dt=setTimeout(stuur,3000)}}};
 naBewaren=()=>{if(!speler)return;vies=true;ls(sleutel+':vies',1);clearTimeout(dt);dt=setTimeout(stuur,2500)};
 const haal=async()=>{try{const d=await vraagApi('GET','stand');if(d.data){voegSamen(d.data);try{localStorage[sleutel]=JSON.stringify(opslag)}catch(e){}}zetRev(d.rev);stat('Je voortgang is bewaard.');if(!$('#home').hidden)thuis();if(vies||!d.data)vies=true,stuur()}catch(e){if(e.code===401)return poort('in','Log opnieuw in om verder te spelen.');stat('Geen verbinding. Je speelt nu zonder internet.')}};
 addEventListener('online',()=>speler&&haal());document.addEventListener('visibilitychange',()=>{if(document.hidden&&vies){clearTimeout(dt);stuur()}});
-const binnen=naam=>{speler=naam;lvOpen=null;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');groet();adres();haal()};
+const binnen=naam=>{speler=naam;lvOpen=null;ls('huisdoku:wie',naam);sleutel='huisdoku:'+naam.toLowerCase();haalOp();prijzen(1);rev=+ls(sleutel+':rev')||0;vies=!!ls(sleutel+':vies');$('#poort').hidden=true;stat('');groet();adres();haal()};
 const toonPoort=()=>{const c=$('#poort canvas'),g=c.getContext('2d');g.clearRect(0,0,1260,354);['riet','erik','lotte','bello','sem','karin','henk'].forEach((id,i)=>pop(g,120+i*170,330,FAM[id].dog?300:330,.5,id,{zwaai:i%3===1,t:1}))};
 const poort=(m='in',f='')=>{modus=m;speler=null;$('#poort').hidden=false;$('#codevak').hidden=true;$('#inlog').hidden=false;$('#keus').hidden=m==='herstel';document.querySelectorAll('#keus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m));const n=m!=='in';$('#tipnaam').hidden=m!=='account';$('#tipww').hidden=!n;$('#vakcode').hidden=m!=='herstel';$('#wwt').textContent=m==='herstel'?'Nieuw wachtwoord':'Wachtwoord';$('#pww').autocomplete=n?'new-password':'current-password';$('#pga').textContent={in:'Inloggen',account:'Account maken',herstel:'Nieuw wachtwoord instellen'}[m];$('#vergeten').textContent=m==='herstel'?'Terug naar inloggen':'Wachtwoord vergeten';$('#vergeten').hidden=m==='account';fouts('#inlog',f);toonPoort()};
 const fouts=(v,t)=>{const e=$(v+' .fout');e.textContent=t||'';e.hidden=!t};
 $('#keus').onclick=e=>{const b=e.target.closest('button');if(b)poort(b.dataset.k)};$('#vergeten').onclick=()=>poort(modus==='herstel'?'in':'herstel');$('#toon').onchange=e=>$('#pww').type=e.target.checked?'text':'password';
 let nieuweNaam='';$('#inlog').onsubmit=async e=>{e.preventDefault();const n=$('#pnaam').value.trim(),w=$('#pww').value;if(!n||!w)return fouts('#inlog','Vul je spelersnaam en wachtwoord in.');fouts('#inlog','');$('#pga').disabled=true;try{const a=await vraagApi('POST',modus,{naam:n,wachtwoord:w,code:$('#pcode').value},20000);$('#pww').value=$('#pcode').value='';if(a.herstel){nieuweNaam=a.naam;ls('huisdoku:wie',a.naam);$('#code').textContent=a.herstel;$('#inlog').hidden=true;$('#codevak').hidden=false}else binnen(a.naam)}catch(x){fouts('#inlog',x.fout)}finally{$('#pga').disabled=false}};
 $('#kopie').onclick=()=>navigator.clipboard?.writeText($('#code').textContent).then(()=>$('#kopie').textContent='Gekopieerd',()=>{});$('#bewaard').onclick=()=>{$('#code').textContent='';binnen(nieuweNaam)};
-const vertrek=()=>{for(const k of['',':rev',':vies'])ls(sleutel+k,null);ls('huisdoku:wie',null);speler=null;vies=false;clearTimeout(dt);opslag={st:{},op:{}};history.replaceState(null,'',location.pathname);thuis();poort('in')};
+const vertrek=()=>{for(const k of['',':rev',':vies'])ls(sleutel+k,null);ls('huisdoku:wie',null);speler=null;vies=false;clearTimeout(dt);opslag={st:{},op:{},uit:{},dagen:{}};history.replaceState(null,'',location.pathname);thuis();poort('in')};
 $('#uit').onclick=async()=>{clearTimeout(dt);await stuur();if(vies)return stat('Je voortgang is nog niet bewaard. Maak eerst verbinding met internet en log dan uit.');try{await vraagApi('POST','uit',{});vertrek()}catch(e){stat('Uitloggen lukt alleen met internet.')}};
 $('#weg').onclick=()=>{$('#wegvak').hidden=false;fouts('#wegvak','');$('#wegww').focus()};$('#tochniet').onclick=()=>{$('#wegvak').hidden=true;$('#wegww').value=''};
 $('#wegvak').onsubmit=async e=>{e.preventDefault();try{await vraagApi('POST','weg',{wachtwoord:$('#wegww').value},20000);$('#wegvak').hidden=true;$('#wegww').value='';vertrek()}catch(x){fouts('#wegvak',x.fout)}};
-const start=()=>{const w=ls('huisdoku:wie');appKaart();if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
+const start=()=>{const w=ls('huisdoku:wie');appKaart();prijzen(1);if(w)binnen(w);else{thuis();poort('account');vraagApi('GET','ik').then(d=>binnen(d.naam),e=>{if(e.net)fouts('#inlog',e.fout)})}document.fonts?.ready.then(()=>{if(G)teken()})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>opslag);hot?.ready?hot.ready(start):start(hot?.data??{});
-window.huisdoku={pop,opslag:()=>opslag,ZAAK,maak,test,isDader,laad,get G(){return G},get S(){return S},P,cam};
+window.huisdoku={pop,opslag:()=>opslag,ZAAK,maak,test,isDader,laad,voegSamen,pakket,get G(){return G},get S(){return S},P,cam};
 }
 </script></body></html>
