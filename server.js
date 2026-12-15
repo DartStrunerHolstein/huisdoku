@@ -18,7 +18,8 @@ const q = {
 const teller = new Map();
 const tel = (k, max, ms, erbij = true) => { const nu = Date.now(), l = (teller.get(k) || []).filter(t => nu - t < ms); if (erbij) l.push(nu); teller.set(k, l); return l.length > max };
 setInterval(() => { const nu = Date.now(); for (const [k, l] of teller) if (!l.length || nu - l.at(-1) > 36e5) teller.delete(k); q.sesOud.run(nu) }, 6e5).unref();
-const ipVan = r => r.headers['x-real-ip'] || String(r.headers['x-forwarded-for'] || '').split(',').at(-1).trim() || r.socket.remoteAddress || '?';
+// het laatste adres in X-Forwarded-For zet de proxy van de hosting er zelf bij; een bezoeker kan alleen eerdere adressen verzinnen
+const ipVan = r => String(r.headers['x-forwarded-for'] || '').split(',').at(-1).trim() || r.socket.remoteAddress || '?';
 // ---------- hulpjes ----------
 class Fout extends Error { constructor(code, t) { super(t); this.code = code } }
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
