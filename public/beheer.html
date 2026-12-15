@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Huisdoku beheer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icoon-192.png">
+<meta name="theme-color" content="#f5b5c3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3b0c21" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:'Comic Relief';font-weight:700 800;font-display:swap;src:url(letters/comic-relief-700.woff) format('woff')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(letters/inter-400.woff) format('woff')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(letters/inter-600.woff) format('woff')}
+@font-face{font-family:Inter;font-weight:800;font-display:swap;src:url(letters/inter-800.woff) format('woff')}
+:root{color-scheme:light dark;--bg:light-dark(#f8cdd6,#3b1226);--ink:light-dark(#430b22,#ffe3ea);--card:light-dark(#fff6f8,#561531);--line:light-dark(#d98299,#8a3456);--hot:#ffd02e;--on:#430b22;--soft:light-dark(#7a2c48,#f0b3c4);--kop:light-dark(#efa3b5,#6d2745)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:hidden}
+button,input{font:600 16px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:12px;min-height:44px;padding:0 14px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.6;cursor:wait}
+input{font-weight:400;box-shadow:inset 0 0 0 2px var(--line);width:min(100%,280px)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2{font:800 22px/1.1 'Comic Relief',Inter,sans-serif;margin:0}
+h1{font-size:clamp(30px,8vw,44px)}
+a{color:inherit;font-weight:600}
+[hidden]{display:none!important}
+header{background:var(--kop);padding:max(18px,env(safe-area-inset-top)) 16px 16px}
+header div,main{max-width:1100px;margin:0 auto}
+header div{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--soft);font-weight:600;font-size:14px}
+#vers{background:var(--hot);color:var(--on)}
+main{padding:16px 16px max(32px,env(safe-area-inset-bottom));display:grid;gap:28px}
+section{display:grid;gap:10px}
+#melding{background:var(--card);border-radius:14px;padding:18px;font-weight:600;font-size:18px}
+#tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tegel{background:var(--card);border-radius:14px;padding:12px 14px}
+.tegel b{display:block;font:800 clamp(28px,7vw,36px)/1.05 'Comic Relief',Inter,sans-serif;overflow-wrap:anywhere}
+.tegel b.lang{font-size:clamp(22px,5.5vw,30px);line-height:1.25;white-space:nowrap}
+.tegel span{font-size:14px;color:var(--soft);font-weight:600}
+.vak{background:var(--card);border-radius:14px;padding:12px 14px}
+#inhoud{display:grid;gap:28px}
+#staaf{display:flex;align-items:flex-end;gap:3px;height:150px}
+#staaf div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+#staaf i{display:block;width:100%;max-width:26px;background:var(--line);border-radius:4px 4px 0 0;min-height:2px}
+#staaf .vd i{background:var(--hot)}
+#staaf small{font-size:11px;line-height:1.3;font-weight:600;color:var(--soft)}
+#assen{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-weight:600;margin-top:4px;border-top:2px solid var(--line);padding-top:4px}
+.rol{overflow-x:auto;background:var(--card);border-radius:14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}
+th,td{padding:9px 12px;text-align:left}
+td.g,th.g{text-align:right;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:var(--card);font-size:13px;color:var(--soft);border-bottom:2px solid var(--line)}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:32px}
+th button:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:4px}
+th[aria-sort] button::after{content:'▲';font-size:10px}th[aria-sort=descending] button::after{content:'▼'}
+tbody tr+tr td{border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+td.leeg{color:var(--soft)}
+.zoek{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.zoek span{color:var(--soft);font-size:14px;font-weight:600}
+.lv{display:inline-block;min-width:24px;text-align:center;border-radius:8px;background:var(--bg);font-weight:800;font-size:13px;padding:1px 6px}
+.ster{color:#c98a00}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><span><h1>Beheer</h1><p id="stand">Huisdoku in cijfers</p></span><button id="vers" type="button">Vernieuwen</button></div></header>
+<main>
+<p id="melding" hidden></p>
+<div id="inhoud" hidden>
+<section><h2>Totalen</h2><div id="tegels"></div></section>
+<section><h2>Nieuwe accounts per dag</h2><div class="vak"><div id="staaf" role="img"></div><div id="assen"><span></span><span>vandaag</span></div></div></section>
+<section><h2>Zaken</h2><div class="rol"><table id="zaken"></table></div></section>
+<section><h2>Prijzen</h2><div class="rol"><table id="prijzen"></table></div></section>
+<section><div class="zoek"><h2>Spelers</h2><input id="zoek" type="search" placeholder="Zoek een naam" aria-label="Zoek een speler"></div><span id="telling" class="zoek"></span><div class="rol"><table id="spelers"></table></div></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),nl=new Intl.NumberFormat('nl-NL');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const getal=n=>n==null?'–':nl.format(n);
+const duur=s=>{if(!s)return'–';if(s<60)return s+' s';const m=Math.round(s/60);if(m<60)return s<600&&s%60?`${Math.floor(s/60)} min ${s%60} s`:m+' min';return`${nl.format(Math.floor(m/60))} u ${m%60} min`};
+const datum=ms=>new Date(ms).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});
+const wanneer=ms=>{const d=new Date(ms),v=new Date();return d.toDateString()===v.toDateString()?'vandaag '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):datum(ms)};
+const pct=p=>p==null?'–':p+'%';
+let data=null;
+// Een tabel met kolommen die je kunt sorteren door op de kop te tikken
+const tabel=(el,kol,rijen,start)=>{
+ let k=start[0],af=start[1];
+ const teken=()=>{
+  const r=[...rijen()].sort((a,b)=>{const x=a[k],y=b[k];const c=typeof x==='string'?x.localeCompare(y,'nl'):(x??-1)-(y??-1);return af?-c:c});
+  el.innerHTML=`<thead><tr>${kol.map(c=>`<th scope="col"${c.g?' class="g"':''}${c.k===k?` aria-sort="${af?'descending':'ascending'}"`:''}><button type="button" data-k="${c.k}">${c.t}</button></th>`).join('')}</tr></thead><tbody>${r.length?r.map(x=>`<tr>${kol.map(c=>`<td${c.g?' class="g"':''}>${c.f?c.f(x[c.k],x):esc(x[c.k])}</td>`).join('')}</tr>`).join(''):`<tr><td class="leeg" colspan="${kol.length}">Niets gevonden.</td></tr>`}</tbody>`;
+ };
+ el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const n=b.dataset.k;if(n===k)af=!af;else{k=n;af=kol.find(c=>c.k===n).g}teken();el.querySelector(`button[data-k="${n}"]`).focus()});
+ return teken;
+};
+const LV={5:'Makkelijk',6:'Gemiddeld',7:'Pittig'};
+const zaakTabel=tabel($('#zaken'),[
+ {k:'lv',t:'Niveau',f:v=>`<span class="lv" title="${LV[v]||v}">${LV[v]||v}</span>`},{k:'titel',t:'Zaak'},
+ {k:'spelers',t:'Opgelost',g:1,f:getal},{k:'gemTijd',t:'Gem. tijd',g:1,f:duur},{k:'zonderHint',t:'Zonder hint',g:1,f:pct},{k:'raak',t:'Meteen raak',g:1,f:pct}],()=>data.zaken,['lv',false]);
+const prijsTabel=tabel($('#prijzen'),[{k:'titel',t:'Prijs'},{k:'spelers',t:'Spelers',g:1,f:getal}],()=>data.prijzen,['spelers',true]);
+const zoekNaam=()=>$('#zoek').value.trim().toLowerCase();
+const spelerTabel=tabel($('#spelers'),[
+ {k:'naam',t:'Naam',f:(v,x)=>esc(v)+(x.beheer?' <span class="ster" title="Beheerder">★</span>':'')},
+ {k:'zaken',t:'Zaken',g:1,f:getal},{k:'punten',t:'Punten',g:1,f:getal},{k:'tijd',t:'Speeltijd',g:1,f:duur},{k:'prijzen',t:'Prijzen',g:1,f:getal},
+ {k:'gemaakt',t:'Gemaakt',f:datum},{k:'gezien',t:'Laatst gezien',f:wanneer},{k:'zichtbaar',t:'Ranglijst',f:v=>v?'ja':'verborgen'}],
+ ()=>{const z=zoekNaam();return z?data.spelers.filter(s=>s.naam.toLowerCase().includes(z)):data.spelers},['gezien',true]);
+const spelers=()=>{spelerTabel();const z=zoekNaam(),n=z?data.spelers.filter(s=>s.naam.toLowerCase().includes(z)).length:data.spelers.length;$('#telling').textContent=z?`${n} van ${data.spelers.length} spelers`:`${data.spelers.length} spelers, de laatst geziene bovenaan`};
+const toon=()=>{
+ const t=data.totaal;
+ $('#tegels').innerHTML=[[t.accounts,'Accounts'],[t.nieuw.dag,'Nieuw vandaag'],[t.nieuw.week,'Nieuw in 7 dagen'],[t.nieuw.maand,'Nieuw in 30 dagen'],[t.actief.dag,'Actief in 24 uur'],[t.actief.week,'Actief in 7 dagen'],[t.actief.maand,'Actief in 30 dagen'],
+  [t.opgelost,'Zaken opgelost'],[t.spelers,'Spelers met een zaak'],[t.ranglijst,'Op de ranglijst'],[duur(t.speeltijd),'Speeltijd samen']].map(([n,u])=>`<div class="tegel"><b${typeof n==='number'?'':' class="lang"'}>${typeof n==='number'?getal(n):esc(n)}</b><span>${u}</span></div>`).join('');
+ const max=Math.max(1,...data.perDag.map(d=>d.n)),som=data.perDag.reduce((a,d)=>a+d.n,0);
+ $('#staaf').innerHTML=data.perDag.map((d,i)=>`<div${i===data.perDag.length-1?' class="vd"':''} title="${datum(Date.parse(d.dag))}: ${d.n}">${d.n?`<small>${d.n}</small>`:''}<i style="height:${Math.round(d.n/max*120)}px"></i></div>`).join('');
+ $('#staaf').setAttribute('aria-label',`${som} nieuwe accounts in de laatste 30 dagen`);
+ $('#assen span').textContent=datum(Date.parse(data.perDag[0].dag));
+ $('#stand').textContent='Bijgewerkt '+new Date(data.nu).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+ zaakTabel();prijsTabel();spelers();
+};
+const melding=t=>{$('#melding').innerHTML=t;$('#melding').hidden=false;$('#inhoud').hidden=true};
+const laad=async()=>{
+ $('#vers').disabled=true;
+ try{
+  const a=await fetch('api/beheer',{cache:'no-store',credentials:'same-origin'});
+  if(a.status===401)return melding('Log eerst in in het spel. <a href="./">Naar Huisdoku</a>');
+  if(a.status===403)return melding('Geen toegang.');
+  const d=await a.json();if(!a.ok)return melding(esc(d.fout||'Er ging iets mis.'));
+  data=d;$('#melding').hidden=true;$('#inhoud').hidden=false;toon();
+ }catch(e){melding('Geen verbinding met de server. Probeer het zo nog eens.')}
+ finally{$('#vers').disabled=false}
+};
+$('#vers').addEventListener('click',laad);
+$('#zoek').addEventListener('input',()=>data&&spelers());
+laad();
+</script>
+</body></html>
